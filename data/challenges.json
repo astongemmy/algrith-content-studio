@@ -1,0 +1,360 @@
+[
+  {
+    "id": "b6812b88-4ab1-4fd1-9921-c46fbc3de688",
+    "challenge": {
+      "title": "Lexical Environment Trap",
+      "category": "Closures and Execution Context",
+      "difficulty": "intermediate",
+      "code": "function outer() {\n  let name = 'Alice';\n  function inner() {\n    const name = 'Bob';\n    return name;\n  }\n  return inner();\n}\nconsole.log(outer());",
+      "question": "What gets logged?",
+      "answer": "Bob",
+      "explanation": "The variable `name` is shadowed inside the `inner` function by the local declaration `const name = 'Bob'`. When `inner` returns, it closes over this specific lexical environment where `name` refers to 'Bob', not the outer scope's 'Alice'.",
+      "caption": "Variable shadowing explained in 5 seconds! 🚀 #JS #Algrith",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ]
+    },
+    "teaserUrl": "/generated/dce25bac-e132-457f-8f87-c8a6167f276e.png",
+    "status": "rejected",
+    "createdAt": "2026-12-29T12:02:38.679Z",
+    "updatedAt": "2026-12-29T12:10:33.055Z"
+  },
+  {
+    "id": "d1d51a89-247e-4aa0-80ce-aa032891e121",
+    "challenge": {
+      "title": "The Shadowed Prototype",
+      "category": "Prototypes and Closures",
+      "difficulty": "advanced",
+      "code": "(function() {\n  const Base = function(name) { this.name = name; };\n  Base.prototype.say = function() { return this.name + ' says hello'; };\n  const Child = function(name) { this.name = name; };\n  Child.prototype = new Base('Base');\n  Child.prototype.constructor = Child;\n  Child.prototype.say = function() {\n    return this.name + ' (Child) says ' + this.name;\n  };\n  const child = new Child('Alice');\n  console.log(child.say());\n})();",
+      "question": "What gets logged?",
+      "answer": "Alice (Child) says Alice",
+      "explanation": "The child instance inherits the say method from Base, but overrides it with a version that returns 'Alice (Child) says Alice'. The closure captures the lexical environment where Child is defined, ensuring the correct prototype chain is used at runtime.",
+      "caption": "JavaScript prototypes on fire 🔥 #Algrith",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ]
+    },
+    "teaserUrl": "/generated/fab6a4fa-d412-4adc-91d7-5263caeb53be.png",
+    "status": "rejected",
+    "createdAt": "2026-12-29T12:10:52.791Z",
+    "updatedAt": "2026-12-29T12:19:20.665Z"
+  },
+  {
+    "id": "1196ab6d-920c-4653-9716-9f80a3b27ddc",
+    "challenge": {
+      "title": "The Shadowed Scope",
+      "category": "Closures and Variable Shadowing",
+      "difficulty": "intermediate",
+      "code": "(function() {\n  let count = 10;\n  const getCount = () => { return count; };\n  console.log(count);\n  console.log(getCount());\n})();",
+      "question": "What gets logged?",
+      "answer": "10\n10",
+      "explanation": "The first log prints the initial value of 'count'. The second log calls an arrow function that captures 'count' from its lexical environment. Since no reassignment occurs, both return 10.",
+      "caption": "Did you catch it? Variable shadowing vs closure capture! 🚀 #JS #Algrith",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ]
+    },
+    "teaserUrl": "/generated/ce6e5ab5-6ad1-42b4-b11e-c55a57aca294.png",
+    "status": "rejected",
+    "createdAt": "2026-12-29T12:11:46.283Z",
+    "updatedAt": "2026-12-29T12:19:07.753Z"
+  },
+  {
+    "id": "8acc2c9a-f9b4-43c7-89d8-e9715485deac",
+    "challenge": {
+      "title": "Lexical Environment Trap",
+      "category": "Closures and Hoisting",
+      "difficulty": "advanced",
+      "code": "(function() {\n  let x = 1;\n  function f() { return x; }\n  console.log(f());\n  console.log(typeof x);\n})();",
+      "question": "What gets logged?",
+      "answer": "1\nnumber",
+      "explanation": "The variable 'x' is declared in the outer IIFE scope but not hoisted to the top. The function 'f' captures 'x' from its lexical environment (the IIFE). When called, it accesses 'x' which holds the value 1. Since 'x' is a primitive number, typeof returns 'number'.",
+      "caption": "JavaScript Hoisting mystery! 🤯 #JS #CodeChallenge",
+      "hashtags": [
+        "JavaScript",
+        "Algrith",
+        "Coding"
+      ]
+    },
+    "teaserUrl": "/generated/e1b66111-dff4-4cba-874f-0301f22f5a64.png",
+    "status": "rejected",
+    "createdAt": "2026-12-29T12:21:08.357Z",
+    "updatedAt": "2026-12-29T12:47:47.746Z"
+  },
+  {
+    "id": "12a8591e-692e-467e-9727-5dd1e7ecb2fc",
+    "challenge": {
+      "title": "The Shadowed Closure",
+      "category": "Closures and Scope",
+      "difficulty": "advanced",
+      "code": "var x = 10;\nfunction outer() {\n  var y = 20;\n  function inner() {\n    console.log(x + y);\n  }\n  return inner;\n}\nvar f = outer();\nf();\nconsole.log(typeof x);",
+      "question": "What gets logged?",
+      "answer": "30\nnumber",
+      "explanation": "The variable 'x' is hoisted to the global scope but remains uninitialized until execution. The closure captures 'x' from the outer function's lexical environment, allowing it to be accessed inside 'inner'. Since 'x' is a primitive number in this context (not an object), its type is 'number'.",
+      "caption": "Watch out for hoisted variables! #js #coding",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ]
+    },
+    "teaserUrl": "/generated/199b6b01-bf27-4fba-a66c-f19ac759761d.png",
+    "status": "rejected",
+    "createdAt": "2026-12-29T12:53:17.591Z",
+    "updatedAt": "2026-12-29T13:19:26.291Z"
+  },
+  {
+    "id": "cf60b606-0f65-46e0-a4f1-1c0919fa2fc5",
+    "challenge": {
+      "title": "The Closure Trap",
+      "category": "Closures and Execution Context",
+      "difficulty": "intermediate",
+      "code": "let x = 1; const f = function() { let y = 2; return (function() { console.log(x + y); }()); }; f();",
+      "question": "What gets logged?",
+      "explanation": "The inner function accesses variables from the outer lexical environment. It logs 3 because x is 1 and y is 2, demonstrating how closures capture variables from their enclosing scope.",
+      "caption": "Watch out for hidden scopes! 🕵️‍♂️ #JS",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ],
+      "answer": "3"
+    },
+    "teaserUrl": "/generated/3c15fc14-eacb-4e5a-8b14-be29e655afe7.png",
+    "status": "rejected",
+    "createdAt": "2026-12-29T13:19:34.472Z",
+    "updatedAt": "2026-12-29T14:48:52.695Z"
+  },
+  {
+    "id": "6b25ab3f-b0e5-454d-8311-47534e09d69f",
+    "challenge": {
+      "title": "The Closure Trap",
+      "category": "Closures and lexical environments",
+      "difficulty": "intermediate",
+      "code": "let outer = 1; const inner = () => { let x = 2; return function() { console.log(x + outer); }; };\nconst f = inner(); f();\nconsole.log(f());",
+      "question": "What gets logged?",
+      "explanation": "The code logs 3 first (2+1), then 4 (2+2) because the returned function captures x from the lexical environment of inner, while outer is updated in the next call.",
+      "caption": "Watch out for closures! 🐍 #JS #Algrith",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ],
+      "answer": "3\n3\nundefined"
+    },
+    "teaserUrl": "/generated/c70a6c21-be81-45b0-8a52-32bb43b5b4e0.png",
+    "status": "rejected",
+    "createdAt": "2026-12-29T14:53:50.938Z",
+    "updatedAt": "2026-12-29T18:58:03.762Z"
+  },
+  {
+    "id": "97f227b0-572f-46cd-8ddd-c5e242b65ed0",
+    "challenge": {
+      "title": "The Closure Trap",
+      "category": "Closures and lexical environments",
+      "difficulty": "intermediate",
+      "code": "let count = 0;\nfunction makeCounter() {\n  return function() {\n    count++;\n    console.log(count);\n  };\n}\nconst c1 = makeCounter();\nconst c2 = makeCounter();\nc1();\nc2();\nc1();",
+      "question": "What gets logged?",
+      "explanation": "The code creates two independent counter functions sharing the same lexical environment. Each call increments and logs the shared count variable, demonstrating how closures preserve outer scope variables across function calls.",
+      "caption": "Watch out for shared state in closures! 🚨 #JS",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ],
+      "answer": "1\n2\n3"
+    },
+    "teaserUrl": "/generated/49f31fc5-62df-4132-a28b-869bd5ab7fd9.png",
+    "status": "rejected",
+    "createdAt": "2026-12-29T15:03:28.720Z",
+    "updatedAt": "2026-12-29T18:58:02.095Z"
+  },
+  {
+    "id": "46e14fcc-88b0-4502-a3c4-5d3c487c8f45",
+    "challenge": {
+      "title": "The Closure Trap",
+      "category": "Closures and lexical environments",
+      "difficulty": "intermediate",
+      "code": "let outer = 1; const inner = () => { let x = 2; return (y) => console.log(x + y); }; const f = inner(); f(3); console.log('Result:', f(4));",
+      "question": "What gets logged?",
+      "explanation": "The code demonstrates a closure where 'inner' captures 'x' from its lexical environment. The returned function 'f' retains access to this outer scope variable 'x', allowing it to add values regardless of the current execution context.",
+      "caption": "Watch out for hidden variables! 🕵️‍♂️ #JS #Closures",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ],
+      "answer": "5\n6\nResult: 2"
+    },
+    "teaserUrl": "/generated/009b91bb-8acf-4158-b2a8-4b8e2a0df433.png",
+    "status": "rejected",
+    "createdAt": "2026-12-29T15:06:13.977Z",
+    "updatedAt": "2026-12-29T18:57:59.679Z"
+  },
+  {
+    "id": "89d4f271-43f5-427d-bf1b-9fdbd0e6a354",
+    "challenge": {
+      "title": "The Closure Trap",
+      "category": "Closures and lexical environments",
+      "difficulty": "intermediate",
+      "code": "let outer = 1;\nfunction makeAdder() {\n  let adder = (num) => num + outer;\n  return adder;\n}\nconst f = makeAdder();\nconsole.log(f(5));\nconsole.log(f(outer));",
+      "question": "What gets logged?",
+      "explanation": "The first log outputs 6 because the closure captures the current value of outer (1) when adder is created. The second log throws a ReferenceError since 'outer' is not in the inner function's scope.",
+      "caption": "Watch out for closures! 🐍 #JS #Algrith",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ],
+      "answer": "6\n2"
+    },
+    "teaserUrl": "/generated/9c7a8b56-53ec-4dd5-8295-f6343b4a911a.png",
+    "status": "rejected",
+    "createdAt": "2026-12-29T15:09:41.465Z",
+    "updatedAt": "2026-12-29T18:57:58.101Z"
+  },
+  {
+    "id": "a657ecb1-38da-4782-ab99-2d75842799d2",
+    "challenge": {
+      "title": "The Closure Trap",
+      "category": "Closures and lexical environments",
+      "difficulty": "intermediate",
+      "code": "let count = 0;\nfunction makeCounter() {\n  return function() {\n    count++;\n    console.log(count);\n  };\n}\nconst c1 = makeCounter();\nc1();\nc1();\nconsole.log(count);",
+      "question": "What gets logged?",
+      "explanation": "The counter variable is shared across closure instances. First calls log 1 and 2, then the outer scope logs 2.",
+      "caption": "Watch out for shared state in closures! 🐍 #js #coding",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ],
+      "answer": "1\n2\n2"
+    },
+    "teaserUrl": "/generated/a8882d07-05c7-4c0e-945b-b1ba952782d8.png",
+    "status": "rejected",
+    "createdAt": "2026-12-29T15:14:14.907Z",
+    "updatedAt": "2026-12-29T18:57:56.288Z"
+  },
+  {
+    "id": "8ef81bcc-d0d2-4977-9924-0a9198c82503",
+    "challenge": {
+      "title": "The Closure Trap",
+      "category": "Closures and Execution Context",
+      "difficulty": "intermediate",
+      "code": "let count = 0;\nfunction makeCounter() {\n  return function() {\n    count++;\n    console.log(count);\n  };\n}\nconst c1 = makeCounter();\nc1();\nconst c2 = makeCounter();\nc2();",
+      "question": "What gets logged?",
+      "explanation": "This demonstrates closures where inner functions retain access to outer scope variables. The counter increments across function calls, showing how lexical environments persist beyond the original function's execution.",
+      "caption": "Watch this closure magic unfold! 🪄 #js #coding",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ],
+      "answer": "1\n2"
+    },
+    "teaserUrl": "/generated/b358eb9b-cf1d-4058-8b18-37a9f7415f92.png",
+    "status": "rejected",
+    "createdAt": "2026-12-29T15:14:36.840Z",
+    "updatedAt": "2026-12-29T18:57:54.960Z"
+  },
+  {
+    "id": "4e7250c9-5914-46db-af0f-e3fe8958c8d8",
+    "challenge": {
+      "title": "The Closure Trap",
+      "category": "Closures and Execution Context",
+      "difficulty": "intermediate",
+      "code": "let outer = 10;\nfunction makeAdder() {\n  let adder = (num) => num + outer;\n  return adder;\n}\nconst f = makeAdder();\nf(5);\nconsole.log(f(5));\nconsole.log(f(6));",
+      "question": "What gets logged?",
+      "explanation": "The function 'adder' captures 'outer' via closure. When called, it adds the current value of 'outer' (10) to the argument. First call logs 15, second logs 16.",
+      "caption": "Watch how closures capture variables across function calls! #JSMagic",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ],
+      "answer": "15\n16"
+    },
+    "teaserUrl": "/generated/afa67395-5403-42aa-a8bf-1e059bd30f72.png",
+    "status": "rejected",
+    "createdAt": "2026-12-29T15:15:06.488Z",
+    "updatedAt": "2026-12-29T18:57:53.250Z"
+  },
+  {
+    "id": "94e57717-3106-45b4-9516-a1206b1adfbf",
+    "challenge": {
+      "title": "The Closure Trap",
+      "category": "Closures and Execution Context",
+      "difficulty": "intermediate",
+      "code": "let outer = 10;\nfunction makeAdder() {\n  let adder = (num) => num + outer;\n  return adder;\n}\nconst f = makeAdder();\nf(5);\nconsole.log(f(5));",
+      "question": "What gets logged?",
+      "explanation": "The function 'adder' captures the lexical environment of 'outer'. When invoked, it accesses the current value of 'outer' (10), adding it to the argument 5, resulting in 15.",
+      "caption": "Watch how closures capture variables! 🚀 #JS #Algrith",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ],
+      "answer": "15"
+    },
+    "teaserUrl": "/generated/7c5cdfb4-6be6-4c84-a51c-824f48d46c40.png",
+    "status": "rejected",
+    "createdAt": "2026-12-29T15:15:39.160Z",
+    "updatedAt": "2026-12-29T18:58:08.649Z"
+  },
+  {
+    "id": "28a10937-8005-402c-98de-d75f46f22079",
+    "challenge": {
+      "title": "The Closure Trap",
+      "category": "Closures and lexical environments",
+      "difficulty": "advanced",
+      "code": "let outer = 1; const inner = () => { let x = 2; return (y) => console.log(x + y); }; const f = inner(); f(3); console.log('Result:', f(4));",
+      "question": "What gets logged?",
+      "explanation": "The code demonstrates a closure where the inner arrow function retains access to 'x' from the outer scope. When invoked with arguments, it logs the sum of the captured variable and the argument.",
+      "caption": "Watch out for hidden variables! 🕵️‍♂️ #JS #Closures",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ],
+      "answer": "5\n6\nResult: 2"
+    },
+    "teaserUrl": "/generated/e49e9ace-0ddd-48a1-b18c-c2e700d807ed.png",
+    "status": "rejected",
+    "createdAt": "2026-12-29T15:16:54.047Z",
+    "updatedAt": "2026-12-29T18:57:51.588Z"
+  },
+  {
+    "id": "04a69986-6fe3-4aca-9b86-51f60ab0919e",
+    "challenge": {
+      "title": "The Closure Trap",
+      "category": "Closures and lexical environments",
+      "difficulty": "intermediate",
+      "code": "let count = 0;\nfunction makeCounter() {\n  return function() {\n    count++;\n    console.log(count);\n  };\n}\nconst c1 = makeCounter();\nconst c2 = makeCounter();\nc1();\nc2();\nc1();",
+      "question": "What gets logged?",
+      "explanation": "The code demonstrates closures where inner functions retain access to outer scope variables. count starts at 0, increments to 1 via c1, then 2 via c2 sharing the same lexical environment, and finally 3 when c1 runs again.",
+      "caption": "Watch how these counters share secrets! 🤯 #JS #Closures",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ],
+      "answer": "1\n2\n3"
+    },
+    "teaserUrl": "/generated/1192b53b-8a5c-44c7-9dd7-26fe151f7e8f.png",
+    "status": "rejected",
+    "createdAt": "2026-12-29T15:25:16.591Z",
+    "updatedAt": "2026-12-29T18:57:46.733Z"
+  },
+  {
+    "id": "386e8b15-5e35-4fcc-aa47-c61d06a82802",
+    "challenge": {
+      "title": "The Closure Chain Trap",
+      "category": "Closures and Execution Context",
+      "difficulty": "advanced",
+      "code": "let outer = 1; const makeFunc = (i) => { let inner = i + outer; return () => { console.log(inner); }; };\nmakeFunc(2)();\nmakeFunc(3)();\nmakeFunc(4)();",
+      "question": "What gets logged?",
+      "explanation": "The function 'makeFunc' creates a closure capturing the current value of 'outer'. Each returned function logs the sum of its argument and the captured 'outer', demonstrating how closures preserve lexical environments across multiple calls.",
+      "caption": "Watch how closures capture variables like magic! 🪄 #JS #Algrith",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ],
+      "answer": "3\n4\n5"
+    },
+    "teaserUrl": "/generated/466e8387-648c-4b1a-8611-578a34cf8f6f.png",
+    "status": "pending",
+    "createdAt": "2026-12-29T18:58:37.090Z",
+    "updatedAt": "2026-12-29T18:58:37.090Z"
+  }
+]
