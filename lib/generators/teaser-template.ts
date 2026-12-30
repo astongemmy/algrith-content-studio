@@ -1,1451 +1,288 @@
-
-// import sharp from 'sharp';
-// import { mkdir } from 'node:fs/promises';
-// import path from 'node:path';
-
-// export type TeaserContent = {
-//   title?: string;
-//   category?: string;
-//   code: string;
-//   question?: string;
-//   hint?: string;
-//   outputPrompt?: string;
-// };
-
-// const WIDTH = 940;
-// const HEIGHT = 1672;
-
-// const FONTS = {
-//   heading: "'Arial Rounded MT Bold', 'Nunito', Arial, sans-serif",
-//   body: "'Arial Rounded MT Bold', 'Nunito', Arial, sans-serif",
-//   code: "'Cascadia Code', 'JetBrains Mono', Menlo, monospace",
-//   handwritten: "'Chalkboard', 'Comic Sans MS', cursive",
-// };
-
-// const CODE = {
-//   x: 175,
-//   y: 656,
-//   width: 670,
-//   height: 300,
-//   maxFontSize: 34,
-//   minFontSize: 18,
-// };
-
-// const escapeXml = (value: string) =>
-//   value
-//     .replace(/&/g, '&amp;')
-//     .replace(/</g, '&lt;')
-//     .replace(/>/g, '&gt;')
-//     .replace(/"/g, '&quot;')
-//     .replace(/'/g, '&apos;');
-
-// function wrapLine(line: string, maxChars: number): string[] {
-//   if (!line.length) return [''];
-
-//   const result: string[] = [];
-//   const indentation = line.match(/^\s*/)?.[0] ?? '';
-//   let remaining = line.trimStart();
-//   const continuationIndent = `${indentation}  `;
-
-//   while (remaining.length > maxChars) {
-//     const availableWidth = Math.max(
-//       1,
-//       maxChars - continuationIndent.length,
-//     );
-
-//     let splitAt = remaining.lastIndexOf(' ', availableWidth);
-
-//     if (splitAt < Math.floor(availableWidth * 0.55)) {
-//       splitAt = availableWidth;
-//     }
-
-//     result.push(`${indentation}${remaining.slice(0, splitAt)}`);
-//     remaining = remaining.slice(splitAt).trimStart();
-//   }
-
-//   result.push(`${result.length ? continuationIndent : indentation}${remaining}`);
-
-//   return result;
-// }
-
-// function layoutCode(source: string) {
-//   const sourceLines = source.replace(/\r\n/g, '\n').split('\n');
-
-//   const MIN_FONT_SIZE = 13;
-//   const MIN_LINE_HEIGHT = 1.25;
-//   const CHAR_WIDTH_RATIO = 0.61;
-
-//   for (
-//     let fontSize = CODE.maxFontSize;
-//     fontSize >= MIN_FONT_SIZE;
-//     fontSize--
-//   ) {
-//     const maxChars = Math.floor(
-//       CODE.width / (fontSize * CHAR_WIDTH_RATIO),
-//     );
-
-//     const lines = sourceLines.flatMap((line) =>
-//       wrapLine(line, maxChars),
-//     );
-
-//     const lineHeight = fontSize * MIN_LINE_HEIGHT;
-//     const totalHeight = lines.length * lineHeight;
-
-//     if (totalHeight <= CODE.height) {
-//       return { lines, fontSize, lineHeight };
-//     }
-//   }
-
-//   throw new Error(
-//     `Code snippet is too long for the teaser editor (${sourceLines.length} source lines). Simplify the generated code.`,
-//   );
-// }
-
-// function wrapWords(
-//   text: string,
-//   maxChars: number,
-//   maxLines = 2,
-// ): string[] {
-//   const words = text.split(/\s+/).filter(Boolean);
-//   const lines: string[] = [];
-//   let current = '';
-
-//   for (const word of words) {
-//     if (word.length > maxChars) {
-//       throw new Error(`Text contains a word that is too long: ${word}`);
-//     }
-
-//     const candidate = current ? `${current} ${word}` : word;
-
-//     if (candidate.length > maxChars && current) {
-//       lines.push(current);
-//       current = word;
-//     } else {
-//       current = candidate;
-//     }
-//   }
-
-//   if (current) lines.push(current);
-
-//   if (lines.length > maxLines) {
-//     throw new Error('Text is too long for the teaser text area.');
-//   }
-
-//   return [...lines, ...Array(maxLines - lines.length).fill('')];
-// }
-
-// function highlightLine(
-//   line: string,
-//   x: number,
-//   y: number,
-//   fontSize: number,
-// ): string {
-//   const pattern =
-//     /(\b(?:const|let|var|return|new|function|if|else|true|false|null|undefined|class|extends|this|typeof|instanceof)\b|\bconsole\b|\b(?:log|map|filter|reduce|forEach|push|keys|values|entries|toUpperCase|toLowerCase)\b|`[^`]*`|'[^']*'|"[^"]*"|\b\d+(?:\.\d+)?\b|=>|===|!==|==|!=|[{}()[\].,;:+*/=<>])/g;
-
-//   let cursor = 0;
-//   let output = '';
-
-//   for (const match of line.matchAll(pattern)) {
-//     const token = match[0];
-//     const index = match.index ?? 0;
-
-//     if (index > cursor) {
-//       output += `<tspan fill="#f0f2ff">${escapeXml(
-//         line.slice(cursor, index),
-//       )}</tspan>`;
-//     }
-
-//     let color = '#f0f2ff';
-
-//     if (
-//       /^(const|let|var|return|new|function|if|else|class|extends|this|typeof|instanceof)$/.test(
-//         token,
-//       )
-//     ) {
-//       color = '#d43aff';
-//     } else if (
-//       token === 'console' ||
-//       /^(log|keys|values|entries|toUpperCase|toLowerCase)$/.test(token)
-//     ) {
-//       color = '#38d8ed';
-//     } else if (/^(map|filter|reduce|forEach|push)$/.test(token)) {
-//       color = '#38aaff';
-//     } else if (/^['"`]/.test(token)) {
-//       color = '#ffca35';
-//     } else if (/^\d/.test(token)) {
-//       color = '#ffca35';
-//     } else if (token === '=>') {
-//       color = '#e43aff';
-//     } else if (/^(===|!==|==|!=|[=<>])$/.test(token)) {
-//       color = '#d43aff';
-//     }
-
-//     output += `<tspan fill="${color}">${escapeXml(token)}</tspan>`;
-//     cursor = index + token.length;
-//   }
-
-//   if (cursor < line.length) {
-//     output += `<tspan fill="#f0f2ff">${escapeXml(
-//       line.slice(cursor),
-//     )}</tspan>`;
-//   }
-
-//   return `<text
-//     x="${x}"
-//     y="${y}"
-//     font-family="${FONTS.code}"
-//     font-size="${fontSize}"
-//     font-weight="600"
-//     xml:space="preserve"
-//   >${output}</text>`;
-// }
-
-// function svgFor(content: TeaserContent): string {
-//   const hint =
-//     content.hint ?? 'Think about how the function is being passed...';
-
-//   const question = content.question ?? 'What is this called?';
-
-//   const hintLines = wrapWords(hint, 30);
-//   const questionLines = wrapWords(question, 19);
-
-//   const codeLayout = layoutCode(content.code);
-
-//   const codeSvg = codeLayout.lines
-//     .map((line, index) => {
-//       const y = CODE.y + index * codeLayout.lineHeight;
-
-//       return `
-//         <text
-//           x="102"
-//           y="${y}"
-//           fill="#647fc0"
-//           font-family="${FONTS.code}"
-//           font-size="${codeLayout.fontSize * 0.87}"
-//           font-weight="600"
-//         >${index + 1}</text>
-
-//         ${highlightLine(line, CODE.x, y, codeLayout.fontSize)}
-//       `;
-//     })
-//     .join('');
-
-//   const hintFontSize = Math.max(
-//     25,
-//     Math.min(31, 31 - Math.max(0, hintLines[0].length - 25) * 0.5),
-//   );
-
-//   const questionFontSize = Math.max(
-//     43,
-//     Math.min(59, 59 - Math.max(0, question.length - 18) * 0.45),
-//   );
-
-//   const outputPrompt = escapeXml(
-//     content.outputPrompt ?? 'DROP YOUR ANSWER IN THE COMMENTS',
-//   );
-
-//   return `<svg
-//     xmlns="http://www.w3.org/2000/svg"
-//     width="${WIDTH}"
-//     height="${HEIGHT}"
-//     viewBox="0 0 ${WIDTH} ${HEIGHT}"
-//   >
-//     <defs>
-//       <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
-//         <stop stop-color="#020b1b"/>
-//         <stop offset=".55" stop-color="#030c24"/>
-//         <stop offset="1" stop-color="#020a20"/>
-//       </linearGradient>
-
-//       <linearGradient id="logoGradient" x1="0" y1="0" x2="1" y2="1">
-//         <stop stop-color="#00c9ff"/>
-//         <stop offset=".48" stop-color="#1765ff"/>
-//         <stop offset="1" stop-color="#a52bff"/>
-//       </linearGradient>
-
-//       <linearGradient id="headlineGradient" x1="0" y1="0" x2="1" y2="0">
-//         <stop stop-color="#ffcf32"/>
-//         <stop offset=".38" stop-color="#ff9a91"/>
-//         <stop offset=".72" stop-color="#df36df"/>
-//         <stop offset="1" stop-color="#a92bff"/>
-//       </linearGradient>
-
-//       <linearGradient id="editor" x1="0" y1="0" x2="0" y2="1">
-//         <stop stop-color="#101e3a"/>
-//         <stop offset="1" stop-color="#031329"/>
-//       </linearGradient>
-
-//       <linearGradient id="questionBrush" x1="0" y1="0" x2="1" y2="1">
-//         <stop stop-color="#ffdf50"/>
-//         <stop offset="1" stop-color="#ffc928"/>
-//       </linearGradient>
-
-//       <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
-//         <feGaussianBlur stdDeviation="24"/>
-//       </filter>
-
-//       <clipPath id="codeClip">
-//         <rect x="62" y="600" width="816" height="362" rx="8"/>
-//       </clipPath>
-//     </defs>
-
-//     <!-- Background -->
-//     <rect width="940" height="1672" fill="url(#background)"/>
-
-//     <!-- Top-right decoration -->
-//     <path
-//       d="M754 -35 C785 8 835 34 897 52 C928 62 952 60 970 48 L970 -30Z"
-//       fill="#3b20e8"
-//     />
-
-//     <path
-//       d="M691 -20 C683 39 717 76 775 93 C831 109 875 97 919 143"
-//       fill="none"
-//       stroke="#7035ff"
-//       stroke-width="5"
-//     />
-
-//     <!-- Bottom-left decoration -->
-//     <path
-//       d="M-25 1397 C55 1394 74 1448 106 1490 C146 1542 208 1555 285 1568 L337 1690 H-25Z"
-//       fill="#2915dc"
-//     />
-
-//     <path
-//       d="M-20 1409 C50 1403 78 1455 111 1496 C156 1550 222 1565 305 1576"
-//       fill="none"
-//       stroke="#7334ff"
-//       stroke-width="5"
-//     />
-
-//     <path
-//       d="M-30 1484 C37 1490 48 1540 84 1579 C128 1625 189 1647 255 1655"
-//       fill="none"
-//       stroke="#572cff"
-//       stroke-width="4"
-//     />
-
-//     <!-- Top-left logo -->
-//     <g>
-//       <!-- Angular A mark -->
-//       <path
-//         d="M87 138 L115 78 Q119 70 125 78 L159 138 L137 138 L121 106 L105 138Z"
-//         fill="url(#logoGradient)"
-//       />
-
-//       <!-- Right leg -->
-//       <path
-//         d="M121 78 L159 138 L138 138 L116 99Z"
-//         fill="#087dff"
-//       />
-
-//       <!-- Crossover on the right leg -->
-//       <path
-//         d="M105 113 L116 101 L145 126 L159 138 L139 138Z"
-//         fill="#a02cff"
-//       />
-
-//       <!-- Inner diagonal accent -->
-//       <path
-//         d="M116 101 L126 88 L143 120 L130 110 L118 125Z"
-//         fill="#14bfff"
-//       />
-
-//       <!-- Wordmark -->
-//       <text
-//         x="176"
-//         y="125"
-//         fill="#ffffff"
-//         font-family="${FONTS.heading}"
-//         font-size="53"
-//         font-weight="700"
-//         letter-spacing="-2.5"
-//       >algrith</text>
-//     </g>
-
-//     <text
-//       x="86"
-//       y="184"
-//       fill="#879cff"
-//       font-family="${FONTS.body}"
-//       font-size="21"
-//       font-weight="700"
-//       letter-spacing="8"
-//     >ALGRITH TEASER</text>
-
-//     <path
-//       d="M425 176 H499"
-//       stroke="#718cff"
-//       stroke-width="4"
-//       stroke-linecap="round"
-//     />
-
-//     <!-- Decorative question mark -->
-//     <text
-//       x="714"
-//       y="329"
-//       fill="#7928f2"
-//       font-family="${FONTS.heading}"
-//       font-size="184"
-//       font-weight="900"
-//       stroke="#9639ff"
-//       stroke-width="2"
-//     >?</text>
-
-//     <path
-//       d="M684 218 l-16 -10 M830 193 l-13 16 M860 244 l-20 4 M694 267 l-18 8 M842 286 l17 12"
-//       stroke="#8d36ff"
-//       stroke-width="9"
-//       stroke-linecap="round"
-//     />
-
-//     <!-- Headline -->
-//     <text
-//       x="84"
-//       y="333"
-//       fill="#ffffff"
-//       font-family="${FONTS.heading}"
-//       font-size="93"
-//       font-weight="900"
-//       letter-spacing="-3.5"
-//     >What is this</text>
-
-//     <text
-//       x="88"
-//       y="453"
-//       fill="url(#headlineGradient)"
-//       font-family="${FONTS.heading}"
-//       font-size="119"
-//       font-weight="900"
-//       letter-spacing="-4"
-//     >called?</text>
-
-//     <!-- Headline underline -->
-//     <path
-//       d="M103 493 Q260 465 438 456"
-//       fill="none"
-//       stroke="#c02cff"
-//       stroke-width="7"
-//       stroke-linecap="round"
-//     />
-
-//     <!-- Editor shadow -->
-//     <rect
-//       x="57"
-//       y="528"
-//       width="814"
-//       height="450"
-//       rx="27"
-//       fill="#000000"
-//       opacity=".3"
-//       filter="url(#glow)"
-//     />
-
-//     <!-- Code editor -->
-//     <rect
-//       x="60"
-//       y="528"
-//       width="808"
-//       height="448"
-//       rx="25"
-//       fill="url(#editor)"
-//       stroke="#154b99"
-//       stroke-width="3"
-//     />
-
-//     <!-- Editor toolbar -->
-//     <path
-//       d="M62 554 Q62 530 86 530 H842 Q866 530 866 554 V599 H62Z"
-//       fill="#142341"
-//     />
-
-//     <circle cx="105" cy="564" r="15" fill="#ff1826"/>
-//     <circle cx="149" cy="564" r="15" fill="#ffbd18"/>
-//     <circle cx="191" cy="564" r="15" fill="#00d95a"/>
-
-//     <!-- Code -->
-//     <g clip-path="url(#codeClip)">
-//       ${codeSvg}
-//     </g>
-
-//     <!-- Yellow arrow -->
-//     <path
-//       d="M170 1005 C176 1021 194 1036 225 1047"
-//       fill="none"
-//       stroke="#ffd238"
-//       stroke-width="8"
-//       stroke-linecap="round"
-//     />
-
-//     <path
-//       d="M205 1028 L230 1049 L199 1055"
-//       fill="none"
-//       stroke="#ffd238"
-//       stroke-width="8"
-//       stroke-linecap="round"
-//       stroke-linejoin="round"
-//     />
-
-//     <!-- Question brush -->
-//     <path
-//       d="M239 1050
-//         Q220 1030 255 1020
-//         L651 1014
-//         Q695 1013 710 1033
-//         L725 1055
-//         Q739 1073 722 1091
-//         Q741 1113 724 1130
-//         Q743 1150 714 1171
-//         L298 1230
-//         Q267 1238 254 1216
-//         Q230 1209 241 1187
-//         Q217 1168 239 1147
-//         Q218 1125 238 1104
-//         Q216 1080 239 1050Z"
-//       fill="url(#questionBrush)"
-//     />
-
-//     <path
-//       d="M251 1038 Q443 1015 692 1034 M268 1212 Q469 1191 694 1170"
-//       fill="none"
-//       stroke="#fff18b"
-//       stroke-width="4"
-//       opacity=".55"
-//     />
-
-//     <!-- Brush accents -->
-//     <path
-//       d="M767 1081 l35 -25 M776 1131 l40 9 M751 1182 l26 27 M157 1180 l34 -8 M189 1213 l-20 19"
-//       stroke="#ffd238"
-//       stroke-width="9"
-//       stroke-linecap="round"
-//     />
-
-//     <!-- Question text -->
-//     <text
-//       x="470"
-//       y="1105"
-//       text-anchor="middle"
-//       fill="#07142d"
-//       font-family="${FONTS.heading}"
-//       font-size="${questionFontSize}"
-//       font-weight="900"
-//     >${escapeXml(questionLines[0])}</text>
-
-//     <text
-//       x="470"
-//       y="1174"
-//       text-anchor="middle"
-//       fill="#07142d"
-//       font-family="${FONTS.heading}"
-//       font-size="${questionFontSize}"
-//       font-weight="900"
-//     >${escapeXml(questionLines[1])}</text>
-
-//     <!-- Hint container -->
-//     <rect
-//       x="103"
-//       y="1276"
-//       width="725"
-//       height="142"
-//       rx="72"
-//       fill="#030e26"
-//       stroke="#0751aa"
-//       stroke-width="3"
-//     />
-
-//     <!-- Lightbulb icon -->
-//     <circle
-//       cx="192"
-//       cy="1347"
-//       r="40"
-//       fill="#ffd52c"
-//       opacity=".1"
-//     />
-
-//     <path
-//       d="M174 1343 C174 1318 210 1316 211 1343 C211 1355 201 1362 201 1372 H184 C184 1361 174 1354 174 1343Z"
-//       fill="none"
-//       stroke="#ffd32b"
-//       stroke-width="5"
-//     />
-
-//     <path
-//       d="M184 1378 H201 M187 1386 H198 M192 1329 V1354 M181 1342 L192 1354 L203 1342"
-//       fill="none"
-//       stroke="#ffd32b"
-//       stroke-width="4"
-//       stroke-linecap="round"
-//     />
-
-//     <path
-//       d="M164 1309 l-10 -12 M219 1309 l11 -12 M154 1344 h-13 M230 1344 h13"
-//       fill="none"
-//       stroke="#ffd32b"
-//       stroke-width="4"
-//       stroke-linecap="round"
-//     />
-
-//     <!-- Hint divider -->
-//     <path
-//       d="M266 1309 V1386"
-//       stroke="#0875ff"
-//       stroke-width="4"
-//     />
-
-//     <!-- Hint text -->
-//     <text
-//       x="303"
-//       y="1338"
-//       fill="#f0f1ff"
-//       font-family="${FONTS.handwritten}"
-//       font-size="${hintFontSize}"
-//       font-style="italic"
-//       font-weight="600"
-//     >${escapeXml(hintLines[0])}</text>
-
-//     <text
-//       x="303"
-//       y="1381"
-//       fill="#f0f1ff"
-//       font-family="${FONTS.handwritten}"
-//       font-size="${hintFontSize}"
-//       font-style="italic"
-//       font-weight="600"
-//     >${escapeXml(hintLines[1])}</text>
-
-//     <!-- Thinking face illustration -->
-//     <g transform="translate(765 1347)">
-//       <!-- Face -->
-//       <circle
-//         cx="0"
-//         cy="0"
-//         r="27"
-//         fill="#ffd34a"
-//         stroke="#e9a91d"
-//         stroke-width="2"
-//       />
-
-//       <!-- Left eyebrow -->
-//       <path
-//         d="M-15 -10 Q-9 -16 -3 -11"
-//         fill="none"
-//         stroke="#70451c"
-//         stroke-width="3"
-//         stroke-linecap="round"
-//       />
-
-//       <!-- Right eyebrow -->
-//       <path
-//         d="M6 -13 Q13 -17 18 -10"
-//         fill="none"
-//         stroke="#70451c"
-//         stroke-width="3"
-//         stroke-linecap="round"
-//       />
-
-//       <!-- Eyes -->
-//       <circle cx="-9" cy="-3" r="3" fill="#382b24"/>
-//       <circle cx="11" cy="-3" r="3" fill="#382b24"/>
-
-//       <!-- Mouth -->
-//       <path
-//         d="M-5 13 Q1 8 7 13"
-//         fill="none"
-//         stroke="#70451c"
-//         stroke-width="3"
-//         stroke-linecap="round"
-//       />
-
-//       <!-- Thinking hand -->
-//       <path
-//         d="M-5 27 Q-8 17 1 14 L10 12 Q15 11 16 15 Q17 19 12 20 L7 22 Q12 25 10 30"
-//         fill="#f4b52f"
-//         stroke="#70451c"
-//         stroke-width="2.5"
-//         stroke-linejoin="round"
-//       />
-
-//       <!-- Finger detail -->
-//       <path
-//         d="M-3 23 Q0 26 3 28"
-//         fill="none"
-//         stroke="#70451c"
-//         stroke-width="2"
-//         stroke-linecap="round"
-//       />
-//     </g>
-
-//     <!-- Footer -->
-//     <path
-//       d="M154 1487 H183 M777 1487 H806"
-//       stroke="#8799ff"
-//       stroke-width="3"
-//       stroke-linecap="round"
-//     />
-
-//     <!-- Comment icon -->
-//     <path
-//       d="M235 1463 C212 1463 212 1499 235 1509 L230 1525 L249 1512 C274 1511 279 1482 261 1469 C254 1464 245 1463 235 1463Z"
-//       fill="none"
-//       stroke="#933bff"
-//       stroke-width="5"
-//       stroke-linejoin="round"
-//     />
-
-//     <circle cx="234" cy="1488" r="3.5" fill="#a35cff"/>
-//     <circle cx="245" cy="1488" r="3.5" fill="#a35cff"/>
-//     <circle cx="256" cy="1488" r="3.5" fill="#a35cff"/>
-
-//     <text
-//       x="282"
-//       y="1498"
-//       fill="#8199ff"
-//       font-family="${FONTS.body}"
-//       font-size="19"
-//       font-weight="700"
-//       letter-spacing="3.3"
-//     >${outputPrompt}</text>
-
-//   </svg>`;
-// }
-
-// export async function generateTeaserImage(
-//   content: TeaserContent,
-//   outputPath: string,
-// ) {
-//   await mkdir(path.dirname(outputPath), { recursive: true });
-
-//   const svg = svgFor(content);
-
-//   await sharp(Buffer.from(svg))
-//     .png()
-//     .toFile(outputPath);
-
-//   return outputPath;
-// }
-
-
-
-
 import sharp from 'sharp';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import { readFileSync } from 'node:fs';
+import { parse, type Font } from 'opentype.js';
 
+/** Everything that changes per teaser. All of it comes from the AI challenge. */
 export type TeaserContent = {
-  title?: string;
-  category?: string;
+  headline: string;
   code: string;
-  question?: string;
-  hint?: string;
-  outputPrompt?: string;
+  question: string;
+  hint: string;
 };
 
-const WIDTH = 940;
+// Static copy: the same on every teaser.
+const BRAND_LABEL = 'ALGRITH TEASER';
+const FOOTNOTE = 'DROP YOUR ANSWER IN THE COMMENTS';
+
+const WIDTH = 941;
 const HEIGHT = 1672;
 
+// Fonts are read from node_modules and drawn as SVG paths, so the output
+// is the same on any machine and nothing needs to be installed on the system.
+function loadFont(family: string, weight: number) {
+  const file = path.join(
+    process.cwd(),
+    'node_modules/@fontsource',
+    family,
+    'files',
+    `${family}-latin-${weight}-normal.woff`,
+  );
+  const buffer = readFileSync(file);
+  return parse(
+    buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength),
+  );
+}
+
 const FONTS = {
-  heading: "'Arial Rounded MT Bold', 'Nunito', Arial, sans-serif",
-  body: "'Arial Rounded MT Bold', 'Nunito', Arial, sans-serif",
-  code: "'Cascadia Code', 'JetBrains Mono', Menlo, monospace",
-  handwritten: "'Chalkboard', 'Comic Sans MS', cursive",
+  heading: loadFont('figtree', 900),
+  label: loadFont('figtree', 700),
+  code: loadFont('source-code-pro', 700),
+  hand: loadFont('kalam', 700),
+  handLight: loadFont('kalam', 400),
 };
 
-const CODE = {
-  x: 175,
-  y: 656,
-  width: 670,
-  height: 300,
-  maxFontSize: 34,
-  minFontSize: 18,
-};
+const CODE = { x: 182, numberX: 111, y: 717, width: 676, span: 190, maxExtra: 90, maxFont: 37, minFont: 15 };
 
-const escapeXml = (value: string) =>
-  value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
+/** Lays text out glyph by glyph and returns its path data and width. */
+function layoutText(text: string, font: Font, size: number, x = 0, y = 0, letterSpacing = 0) {
+  const scale = size / font.unitsPerEm;
+  const glyphs = [...text].map((char) => font.charToGlyph(char));
+  let cursor = x;
+  let d = '';
+  glyphs.forEach((glyph, i) => {
+    d += glyph.getPath(cursor, y, size).toPathData(2);
+    cursor += (glyph.advanceWidth ?? 0) * scale + letterSpacing;
+    if (glyphs[i + 1]) cursor += font.getKerningValue(glyph, glyphs[i + 1]) * scale;
+  });
+  return { d, width: cursor - x - (text.length ? letterSpacing : 0) };
+}
 
-function wrapLine(line: string, maxChars: number): string[] {
-  if (!line.length) return [''];
+type TextOptions = { anchor?: 'middle'; letterSpacing?: number; attrs?: string };
 
-  const result: string[] = [];
-  const indentation = line.match(/^\s*/)?.[0] ?? '';
-  let remaining = line.trimStart();
-  const continuationIndent = `${indentation}  `;
+/** The path equivalent of an SVG <text> element. */
+function draw(text: string, font: Font, size: number, x: number, y: number, options: TextOptions = {}) {
+  const { anchor, letterSpacing = 0, attrs = '' } = options;
+  const start = anchor ? x - layoutText(text, font, size, 0, 0, letterSpacing).width / 2 : x;
+  return `<path ${attrs} d="${layoutText(text, font, size, start, y, letterSpacing).d}"/>`;
+}
 
-  while (remaining.length > maxChars) {
-    const availableWidth = Math.max(
-      1,
-      maxChars - continuationIndent.length,
-    );
+/** Returns the font size (at most `size`) at which `text` fits in `maxWidth`. */
+function fit(text: string, font: Font, size: number, maxWidth: number) {
+  const { width } = layoutText(text, font, size);
+  return width > maxWidth ? (size * maxWidth) / width : size;
+}
 
-    let splitAt = remaining.lastIndexOf(' ', availableWidth);
+/** Letter spacing that makes a static label exactly `width` wide. */
+function spacing(text: string, font: Font, size: number, width: number) {
+  return (width - layoutText(text, font, size).width) / (text.length - 1);
+}
 
-    if (splitAt < Math.floor(availableWidth * 0.55)) {
-      splitAt = availableWidth;
-    }
-
-    result.push(`${indentation}${remaining.slice(0, splitAt)}`);
-    remaining = remaining.slice(splitAt).trimStart();
+/** Splits text into two lines of similar length. */
+function twoLines(text: string): [string, string] {
+  const words = text.trim().split(/\s+/);
+  let best: [string, string] = [words.join(' '), ''];
+  for (let i = 1; i < words.length; i++) {
+    const a = words.slice(0, i).join(' ');
+    const b = words.slice(i).join(' ');
+    if (Math.max(a.length, b.length) < Math.max(best[0].length, best[1].length)) best = [a, b];
   }
-
-  result.push(`${result.length ? continuationIndent : indentation}${remaining}`);
-
-  return result;
+  return best;
 }
 
 function layoutCode(source: string) {
-  const sourceLines = source.replace(/\r\n/g, '\n').split('\n');
-
-  for (
-    let fontSize = CODE.maxFontSize;
-    fontSize >= CODE.minFontSize;
-    fontSize--
-  ) {
-    const maxChars = Math.floor(CODE.width / (fontSize * 0.61));
-
-    const lines = sourceLines.flatMap((line) =>
-      wrapLine(line, maxChars),
-    );
-
-    const lineHeight = fontSize * 1.43;
-    const totalHeight = lines.length * lineHeight;
-
-    if (totalHeight <= CODE.height) {
-      return { lines, fontSize, lineHeight };
+  const sourceLines = source.replace(/\r\n/g, '\n').trimEnd().split('\n');
+  for (let fontSize = CODE.maxFont; fontSize >= CODE.minFont; fontSize--) {
+    const max = Math.floor(CODE.width / (fontSize * 0.6));
+    let number = 0;
+    const lines = sourceLines.flatMap((line, i) => {
+      const continued = i > 0 && /=>\s*$/.test(sourceLines[i - 1]);
+      const label = continued ? '' : String(++number);
+      const out: { text: string; label: string }[] = [];
+      const indent = `${line.match(/^\s*/)![0]}  `;
+      let rest = line;
+      while (rest.length > max) {
+        let cut = rest.lastIndexOf(' ', max);
+        if (cut <= indent.length) cut = max;
+        out.push({ text: rest.slice(0, cut), label: out.length ? '' : label });
+        rest = indent + rest.slice(cut).trimStart();
+      }
+      return [...out, { text: rest, label: out.length ? '' : label }];
+    });
+    const lineHeight = fontSize * (fontSize > 26 ? 1.45 : 1.32);
+    const span = (lines.length - 1) * lineHeight;
+    // Prefer growing the card over shrinking the code below a readable size.
+    const wrapped = lines.length > sourceLines.length;
+    if (wrapped && fontSize > 27) continue; // shrink before wrapping
+    if (span <= CODE.span + (fontSize <= 24 ? CODE.maxExtra : 0)) {
+      return { lines, fontSize, lineHeight, extra: Math.max(0, Math.ceil(span - CODE.span)) };
     }
   }
-
-  throw new Error(
-    'Code snippet is too long to fit inside the teaser editor. Shorten the snippet and try again.',
-  );
+  throw new Error('Code snippet is too long for the teaser. Simplify the generated code.');
 }
 
-function wrapWords(
-  text: string,
-  maxChars: number,
-  maxLines = 2,
-): string[] {
-  const words = text.split(/\s+/).filter(Boolean);
-  const lines: string[] = [];
-  let current = '';
+const TOKEN =
+  /(\/\/.*)|(`(?:\\.|[^`\\])*`|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|(\b(?:const|let|var|return|new|function|if|else|for|while|class|extends|this|typeof|instanceof|delete|of|in)\b)|(\b(?:\d+(?:\.\d+)?|true|false|null|undefined)\b)|((?<=\.)[A-Za-z_$][\w$]*(?=\s*\())|([A-Za-z_$][\w$]*)|(=>|[=!<>+\-*/&|?]+|\.)|(\s+|.)/g;
 
-  for (const word of words) {
-    if (word.length > maxChars) {
-      throw new Error(`Text contains a word that is too long: ${word}`);
+const COLORS: Record<string, string> = {
+  comment: '#6f82b5', string: '#f7cd47', keyword: '#b23cf5', number: '#f7cd47',
+  method: '#f9d34a', name: '#27c3fa', operator: '#cc3cf0', other: '#d3dbff',
+};
+
+type Segment = { text: string; color: string };
+
+function highlight(line: string): Segment[] {
+  return [...line.matchAll(TOKEN)].flatMap((m) => {
+    // COLORS keys are in the same order as the TOKEN capture groups.
+    const type = Object.keys(COLORS)[m.slice(1).findIndex((group) => group !== undefined)];
+    if (type === 'string' && m[0][0] === '`') {
+      return m[0].split(/(\$\{[^}]*\})/).flatMap((part) =>
+        part.startsWith('${')
+          ? [
+              { text: '${', color: '#7fd8ff' },
+              ...highlight(part.slice(2, -1)),
+              { text: '}', color: '#7fd8ff' },
+            ]
+          : [{ text: part, color: COLORS.string }],
+      );
     }
-
-    const candidate = current ? `${current} ${word}` : word;
-
-    if (candidate.length > maxChars && current) {
-      lines.push(current);
-      current = word;
-    } else {
-      current = candidate;
-    }
-  }
-
-  if (current) lines.push(current);
-
-  if (lines.length > maxLines) {
-    throw new Error('Text is too long for the teaser text area.');
-  }
-
-  return [...lines, ...Array(maxLines - lines.length).fill('')];
+    return [{ text: m[0], color: m[0] === 'console' ? '#93dcf8' : COLORS[type] }];
+  });
 }
 
-function highlightLine(
-  line: string,
-  x: number,
-  y: number,
-  fontSize: number,
-): string {
-  const pattern =
-    /(\b(?:const|let|var|return|new|function|if|else|true|false|null|undefined|class|extends|this|typeof|instanceof)\b|\bconsole\b|\b(?:log|map|filter|reduce|forEach|push|keys|values|entries|toUpperCase|toLowerCase)\b|`[^`]*`|'[^']*'|"[^"]*"|\b\d+(?:\.\d+)?\b|=>|===|!==|==|!=|[{}()[\].,;:+*/=<>])/g;
-
-  let cursor = 0;
-  let output = '';
-
-  for (const match of line.matchAll(pattern)) {
-    const token = match[0];
-    const index = match.index ?? 0;
-
-    if (index > cursor) {
-      output += `<tspan fill="#f0f2ff">${escapeXml(
-        line.slice(cursor, index),
-      )}</tspan>`;
-    }
-
-    let color = '#f0f2ff';
-
-    if (
-      /^(const|let|var|return|new|function|if|else|class|extends|this|typeof|instanceof)$/.test(
-        token,
-      )
-    ) {
-      color = '#d43aff';
-    } else if (
-      token === 'console' ||
-      /^(log|keys|values|entries|toUpperCase|toLowerCase)$/.test(token)
-    ) {
-      color = '#38d8ed';
-    } else if (/^(map|filter|reduce|forEach|push)$/.test(token)) {
-      color = '#38aaff';
-    } else if (/^['"`]/.test(token)) {
-      color = '#ffca35';
-    } else if (/^\d/.test(token)) {
-      color = '#ffca35';
-    } else if (token === '=>') {
-      color = '#e43aff';
-    } else if (/^(===|!==|==|!=|[=<>])$/.test(token)) {
-      color = '#d43aff';
-    }
-
-    output += `<tspan fill="${color}">${escapeXml(token)}</tspan>`;
-    cursor = index + token.length;
-  }
-
-  if (cursor < line.length) {
-    output += `<tspan fill="#f0f2ff">${escapeXml(
-      line.slice(cursor),
-    )}</tspan>`;
-  }
-
-  return `<text
-    x="${x}"
-    y="${y}"
-    font-family="${FONTS.code}"
-    font-size="${fontSize}"
-    font-weight="600"
-    xml:space="preserve"
-  >${output}</text>`;
+function drawCodeLine(line: string, x: number, y: number, size: number) {
+  let cursor = x;
+  return highlight(line)
+    .map(({ text, color }) => {
+      const { d, width } = layoutText(text, FONTS.code, size, cursor, y);
+      cursor += width;
+      return d ? `<path fill="${color}" d="${d}"/>` : '';
+    })
+    .join('');
 }
 
 function svgFor(content: TeaserContent): string {
-  const hint =
-    content.hint ?? 'Think about how the function is being passed...';
-
-  const question = content.question ?? 'What is this called?';
-
-  const hintLines = wrapWords(hint, 30);
-  const questionLines = wrapWords(question, 19);
-
-  const codeLayout = layoutCode(content.code);
-
-  const codeSvg = codeLayout.lines
-    .map((line, index) => {
-      const y = CODE.y + index * codeLayout.lineHeight;
-
-      return `
-        <text
-          x="102"
-          y="${y}"
-          fill="#647fc0"
-          font-family="${FONTS.code}"
-          font-size="${codeLayout.fontSize * 0.87}"
-          font-weight="600"
-        >${index + 1}</text>
-
-        ${highlightLine(line, CODE.x, y, codeLayout.fontSize)}
-      `;
+  const { lines, fontSize, lineHeight, extra } = layoutCode(content.code);
+  const code = lines
+    .map(({ text, label }, i) => {
+      const y = CODE.y + i * lineHeight;
+      const guide = /^\s/.test(text)
+        ? `<path d="M181 ${y - lineHeight * 0.68}v${lineHeight * 0.85}" stroke="#263c73" stroke-width="3"/>`
+        : '';
+      return `${guide}
+      ${draw(label, FONTS.code, fontSize, CODE.numberX, y, { attrs: 'fill="#5f6fb0"' })}
+      ${drawCodeLine(text, CODE.x, y, fontSize)}`;
     })
     .join('');
 
-  const hintFontSize = Math.max(
-    25,
-    Math.min(31, 31 - Math.max(0, hintLines[0].length - 25) * 0.5),
-  );
+  const qWords = (content.question).trim().split(/\s+/);
+  const last = qWords.pop()!;
+  const [q1, q2] = qWords.length ? [qWords.join(' '), last] : [last, ''];
+  const qSize = Math.min(fit(q1, FONTS.hand, 82, 405), fit(q2 || q1, FONTS.hand, 82, 405));
 
-  const questionFontSize = Math.max(
-    43,
-    Math.min(59, 59 - Math.max(0, question.length - 18) * 0.45),
-  );
+  const [h1, h2] = twoLines(content.hint.replace(/^hint:\s*/i, ''));
+  const hSize = Math.min(fit(h1, FONTS.handLight, 36, 390), fit(h2 || h1, FONTS.handLight, 36, 390));
 
-  const outputPrompt = escapeXml(
-    content.outputPrompt ?? 'DROP YOUR ANSWER IN THE COMMENTS',
-  );
+  const labelSpacing = spacing(BRAND_LABEL, FONTS.label, 23, 313);
+  const footSpacing = spacing(FOOTNOTE, FONTS.label, 18, 472);
 
-  return `<svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="${WIDTH}"
-    height="${HEIGHT}"
-    viewBox="0 0 ${WIDTH} ${HEIGHT}"
-  >
-    <defs>
-      <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
-        <stop stop-color="#020b1b"/>
-        <stop offset=".55" stop-color="#030c24"/>
-        <stop offset="1" stop-color="#020a20"/>
-      </linearGradient>
+  const words = content.headline.trim().split(/\s+/);
+  const big = words.pop()!;
+  const top = words.join(' ');
+  const s1 = fit(top || big, FONTS.heading, 100, 626);
+  const s2 = fit(big, FONTS.heading, 138, 473);
 
-      <linearGradient id="logoGradient" x1="0" y1="0" x2="1" y2="1">
-        <stop stop-color="#00c9ff"/>
-        <stop offset=".48" stop-color="#1765ff"/>
-        <stop offset="1" stop-color="#a52bff"/>
-      </linearGradient>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
+  <defs>
+    <linearGradient id="leg" gradientUnits="userSpaceOnUse" x1="110" y1="381" x2="270" y2="48">
+      <stop stop-color="#a30df5"/><stop offset=".45" stop-color="#8a45ff"/><stop offset="1" stop-color="#2cc8ff"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00d5ff"/><stop offset="1" stop-color="#1a27d8"/></linearGradient>
+    <linearGradient id="purple" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#2b1fe0"/><stop offset="1" stop-color="#b026ff"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1590ff"/><stop offset="1" stop-color="#10168f"/></linearGradient>
+    <linearGradient id="head" gradientUnits="userSpaceOnUse" x1="92" y1="0" x2="565" y2="0">
+      <stop stop-color="#3fd0ff"/><stop offset=".22" stop-color="#62b4ff"/><stop offset=".46" stop-color="#9b55f5"/><stop offset=".68" stop-color="#d32cf5"/><stop offset="1" stop-color="#e61ff0"/>
+    </linearGradient>
+    <radialGradient id="haze"><stop stop-color="#1535c8" stop-opacity=".6"/><stop offset="1" stop-color="#1535c8" stop-opacity="0"/></radialGradient>
+  </defs>
 
-      <linearGradient id="headlineGradient" x1="0" y1="0" x2="1" y2="0">
-        <stop stop-color="#ffcf32"/>
-        <stop offset=".38" stop-color="#ff9a91"/>
-        <stop offset=".72" stop-color="#df36df"/>
-        <stop offset="1" stop-color="#a92bff"/>
-      </linearGradient>
+  <rect width="${WIDTH}" height="${HEIGHT}" fill="#020a1a"/>
+  <ellipse cx="470" cy="40" rx="420" ry="220" fill="url(#haze)" opacity=".4"/>
+  <ellipse cx="0" cy="900" rx="120" ry="420" fill="url(#haze)" opacity=".5"/>
+  <ellipse cx="900" cy="1672" rx="300" ry="190" fill="url(#haze)" opacity=".7"/>
+  <path d="M770 0C790 30 840 50 885 55C915 60 925 85 941 105V0Z" fill="url(#purple)"/>
+  <path d="M720 0C705 55 730 90 790 102C850 112 895 120 941 188" fill="none" stroke="#3b28d8" stroke-width="4"/>
+  <path d="M0 1500C45 1525 55 1580 110 1615C160 1645 215 1620 245 1672H0Z" fill="url(#purple)" opacity=".85"/>
+  <path d="M0 1457C70 1475 75 1555 140 1590C200 1625 265 1600 305 1672" fill="none" stroke="#3b28d8" stroke-width="4"/>
 
-      <linearGradient id="editor" x1="0" y1="0" x2="0" y2="1">
-        <stop stop-color="#101e3a"/>
-        <stop offset="1" stop-color="#031329"/>
-      </linearGradient>
-
-      <linearGradient id="questionBrush" x1="0" y1="0" x2="1" y2="1">
-        <stop stop-color="#ffdf50"/>
-        <stop offset="1" stop-color="#ffc928"/>
-      </linearGradient>
-
-      <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
-        <feGaussianBlur stdDeviation="24"/>
-      </filter>
-
-      <clipPath id="codeClip">
-        <rect x="62" y="600" width="816" height="362" rx="8"/>
-      </clipPath>
-    </defs>
-
-    <!-- Background -->
-    <rect width="940" height="1672" fill="url(#background)"/>
-
-    <!-- Top-right decoration -->
-    <path
-      d="M754 -35 C785 8 835 34 897 52 C928 62 952 60 970 48 L970 -30Z"
-      fill="#3b20e8"
-    />
-
-    <path
-      d="M691 -20 C683 39 717 76 775 93 C831 109 875 97 919 143"
-      fill="none"
-      stroke="#7035ff"
-      stroke-width="5"
-    />
-
-    <!-- Bottom-left decoration -->
-    <path
-      d="M-25 1397 C55 1394 74 1448 106 1490 C146 1542 208 1555 285 1568 L337 1690 H-25Z"
-      fill="#2915dc"
-    />
-
-    <path
-      d="M-20 1409 C50 1403 78 1455 111 1496 C156 1550 222 1565 305 1576"
-      fill="none"
-      stroke="#7334ff"
-      stroke-width="5"
-    />
-
-    <path
-      d="M-30 1484 C37 1490 48 1540 84 1579 C128 1625 189 1647 255 1655"
-      fill="none"
-      stroke="#572cff"
-      stroke-width="4"
-    />
-
-    <!-- Top-left logo -->
-    <g>
-      <!-- Angular A mark -->
-      <path
-        d="M87 138 L115 78 Q119 70 125 78 L159 138 L137 138 L121 106 L105 138Z"
-        fill="url(#logoGradient)"
-      />
-
-      <!-- Right leg -->
-      <path
-        d="M121 78 L159 138 L138 138 L116 99Z"
-        fill="#087dff"
-      />
-
-      <!-- Crossover on the right leg -->
-      <path
-        d="M105 113 L116 101 L145 126 L159 138 L139 138Z"
-        fill="#a02cff"
-      />
-
-      <!-- Inner diagonal accent -->
-      <path
-        d="M116 101 L126 88 L143 120 L130 110 L118 125Z"
-        fill="#14bfff"
-      />
-
-      <!-- Wordmark -->
-      <text
-        x="176"
-        y="125"
-        fill="#ffffff"
-        font-family="${FONTS.heading}"
-        font-size="53"
-        font-weight="700"
-        letter-spacing="-2.5"
-      >algrith</text>
+  <g transform="translate(78 70) scale(.185)">
+    <path d="M304 103L346 187L281 240L261 192Z" fill="#1746fb"/>
+    <path d="M55 381L228 48H277L304 103L163 381Z" fill="url(#leg)"/>
+    <path d="M403 204L387 250L452 381H341L307 318L354 232Z" fill="#28a5ff"/>
+    <path d="M218 298C262 275 310 250 354 232L309 326L290 335H243Z" fill="#3430f0"/>
+    <g fill="none" stroke="#fff" stroke-width="43">
+      <circle cx="645" cy="229" r="60.5"/><path d="M706 149V308M772 96V308"/>
+      <circle cx="894" cy="229" r="60.5"/><path d="M955 149V285C955 366 875 370 836 340"/>
+      <path d="M1025 308V149M1025 228C1025 185 1055 169 1095 171M1137 150V308"/>
+      <path d="M1216 112V251C1216 287 1240 291 1274 286M1175 171H1272"/>
+      <path d="M1315 96V308M1315 225C1315 152 1423 152 1423 225V308"/>
     </g>
+    <circle cx="1137" cy="110" r="26" fill="#fff"/>
+  </g>
+  ${draw(BRAND_LABEL, FONTS.label, 23, 87, 192, { letterSpacing: labelSpacing, attrs: 'fill="#8f97d8"' })}
+  <path d="M430 184H505" stroke="#7d86ff" stroke-width="4" stroke-linecap="round"/>
 
-    <text
-      x="86"
-      y="184"
-      fill="#879cff"
-      font-family="${FONTS.body}"
-      font-size="21"
-      font-weight="700"
-      letter-spacing="8"
-    >ALGRITH TEASER</text>
+  <path d="M754 207C752 172 824 174 820 213C818 242 790 245 792 281" fill="none" stroke="#5a2bf0" stroke-width="28" stroke-linecap="round"/>
+  <circle cx="792" cy="318" r="17" fill="#5a2bf0"/>
+  <path d="M754 207C752 172 824 174 820 213C818 242 790 245 792 281" fill="none" stroke="#8d6bff" stroke-width="2" stroke-dasharray="14 9 4 11" transform="translate(-6 -2)" opacity=".8"/>
+  <path d="M697 215l20 14M708 271l17-9M857 170l-12 17M860 228l18-3M849 271l19 12" stroke="#5b2bec" stroke-width="8" stroke-linecap="round"/>
 
-    <path
-      d="M425 176 H499"
-      stroke="#718cff"
-      stroke-width="4"
-      stroke-linecap="round"
-    />
+  <g transform="translate(85 376) rotate(-2.4)">${draw(top, FONTS.heading, s1, 0, 0, { attrs: 'fill="#fff" stroke="#fff" stroke-width=".4"' })}</g>
+  <g transform="translate(90 492) rotate(-2.4)">${draw(big, FONTS.heading, s2, 0, 0, { attrs: 'fill="url(#head)" stroke="url(#head)" stroke-width=".6"' })}</g>
+  <path d="M100 543Q230 510 428 509Q250 522 101 547Z" fill="#cd27f5" stroke="#cd27f5" stroke-width="3" stroke-linejoin="round"/>
 
-    <!-- Decorative question mark -->
-    <text
-      x="714"
-      y="329"
-      fill="#7928f2"
-      font-family="${FONTS.heading}"
-      font-size="184"
-      font-weight="900"
-      stroke="#9639ff"
-      stroke-width="2"
-    >?</text>
+  <rect x="63" y="578" width="815" height="${363 + extra}" rx="26" fill="#030d20" stroke="#1d3570" stroke-width="3"/>
+  <path d="M65 657V604Q65 580 89 580H852Q876 580 876 604V657Z" fill="#111d38"/>
+  <circle cx="110" cy="619" r="14" fill="#ff1c25"/><circle cx="152" cy="619" r="14" fill="#ffbf10"/><circle cx="194" cy="619" r="14" fill="#14e052"/>
+  ${code}
 
-    <path
-      d="M684 218 l-16 -10 M830 193 l-13 16 M860 244 l-20 4 M694 267 l-18 8 M842 286 l17 12"
-      stroke="#8d36ff"
-      stroke-width="9"
-      stroke-linecap="round"
-    />
+  <g transform="translate(0 ${extra})">
+  <path d="M205 1088C160 1075 140 1035 169 983M135 999L171 979L181 1015" fill="none" stroke="#ffd238" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path transform="translate(200 970) scale(.35714)" fill="#ffd04a" d="M150 232C520 112 1000 48 1390 63Q1448 70 1446 106L1402 117L1446 120Q1444 155 1396 170Q1494 180 1490 240Q1492 292 1432 311Q1462 326 1436 337L1458 345Q1452 388 1420 395L1355 408L1428 413Q1432 430 1405 436L1422 442Q1415 472 1380 478L1352 492L1386 491Q1362 506 1320 508L1356 513Q1338 536 1290 537L1205 545L1290 549C980 580 640 634 334 676L372 658Q320 672 272 671Q232 666 235 630Q228 604 266 585Q204 588 208 545Q198 524 233 499Q152 516 142 470L166 458L142 453Q146 426 170 420Q96 424 95 376Q96 330 162 307L126 300L172 282L126 277Q112 268 118 247L176 240L134 238Z"/>
+  <g fill="#050d24" stroke="#050d24" stroke-width="1.6" transform="rotate(-7 482 1105)">
+    ${draw(q1, FONTS.hand, qSize, 482, q2 ? 1086 : 1122, { anchor: 'middle' })}${draw(q2, FONTS.hand, fit(q2 || q1, FONTS.hand, qSize * 1.14, 405), 486, 1160, { anchor: 'middle' })}
+  </g>
+  <path d="M759 1069l31-22M761 1103l35 4M742 1140l27 26M189 1197l27-26M165 1153l26-6" stroke="#ffd04a" stroke-width="9" stroke-linecap="round"/>
 
-    <!-- Headline -->
-    <text
-      x="84"
-      y="333"
-      fill="#ffffff"
-      font-family="${FONTS.heading}"
-      font-size="93"
-      font-weight="900"
-      letter-spacing="-3.5"
-    >What is this</text>
+  <rect x="112" y="1263" width="715" height="143" rx="71" fill="#040e28" stroke="#1d3570" stroke-width="3"/>
+  <path d="M192 1352C192 1343 182 1338 182 1326C182 1297 226 1297 226 1326C226 1338 216 1343 216 1352Z" fill="#ffd44a"/>
+  <path d="M189 1322C190 1312 196 1308 202 1307" fill="none" stroke="#fff3b0" stroke-width="4" stroke-linecap="round"/>
+  <path d="M199 1351L196 1329M209 1351L212 1329M196 1329Q200 1323 204 1329Q208 1323 212 1329" fill="none" stroke="#8a5a00" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M193 1357h22M194 1364h20" stroke="#bfd2ff" stroke-width="5" stroke-linecap="round"/><path d="M198 1369h12l-3 5h-6Z" fill="#7f9be8"/>
+  <path d="M204 1293v-11M176 1304l-8-8M232 1304l8-8M172 1330h-11M236 1330h11M178 1352l-8 7M230 1352l8 7" stroke="#ffd44a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M281 1296V1374" stroke="#1d3f85" stroke-width="3"/>
+  <g fill="#dbe4ff" stroke="#dbe4ff" stroke-width=".5">
+    ${draw(h1, FONTS.handLight, hSize, 315, 1320)}${draw(h2, FONTS.handLight, hSize, 315, 1366)}
+  </g>
 
-    <text
-      x="88"
-      y="453"
-      fill="url(#headlineGradient)"
-      font-family="${FONTS.heading}"
-      font-size="119"
-      font-weight="900"
-      letter-spacing="-4"
-    >called?</text>
+  <g transform="translate(753 1343) scale(.74)">
+    <circle r="37" fill="#ffc72e"/><circle cx="-4" cy="-5" r="30" fill="#ffd94d"/>
+    <path d="M-21 -17Q-13 -25 -4 -20M6 -13Q14 -17 22 -12M-7 13Q3 8 12 11" fill="none" stroke="#6b3d12" stroke-width="3.5" stroke-linecap="round"/>
+    <ellipse cx="-11" cy="-7" rx="4" ry="5.5" fill="#5a3410"/><ellipse cx="13" cy="-4" rx="4" ry="5.5" fill="#5a3410"/>
+    <path d="M-30 38Q-33 17 -17 19L9 22Q18 26 8 29L-7 29Q-1 42 -16 45Z" fill="#f29a1f" stroke="#a85c0c" stroke-width="2" stroke-linejoin="round"/>
+  </g>
 
-    <!-- Headline underline -->
-    <path
-      d="M103 493 Q260 465 438 456"
-      fill="none"
-      stroke="#c02cff"
-      stroke-width="7"
-      stroke-linecap="round"
-    />
-
-    <!-- Editor shadow -->
-    <rect
-      x="57"
-      y="528"
-      width="814"
-      height="450"
-      rx="27"
-      fill="#000000"
-      opacity=".3"
-      filter="url(#glow)"
-    />
-
-    <!-- Code editor -->
-    <rect
-      x="60"
-      y="528"
-      width="808"
-      height="448"
-      rx="25"
-      fill="url(#editor)"
-      stroke="#154b99"
-      stroke-width="3"
-    />
-
-    <!-- Editor toolbar -->
-    <path
-      d="M62 554 Q62 530 86 530 H842 Q866 530 866 554 V599 H62Z"
-      fill="#142341"
-    />
-
-    <circle cx="105" cy="564" r="15" fill="#ff1826"/>
-    <circle cx="149" cy="564" r="15" fill="#ffbd18"/>
-    <circle cx="191" cy="564" r="15" fill="#00d95a"/>
-
-    <!-- Code -->
-    <g clip-path="url(#codeClip)">
-      ${codeSvg}
-    </g>
-
-    <!-- Yellow arrow -->
-    <path
-      d="M170 1005 C176 1021 194 1036 225 1047"
-      fill="none"
-      stroke="#ffd238"
-      stroke-width="8"
-      stroke-linecap="round"
-    />
-
-    <path
-      d="M205 1028 L230 1049 L199 1055"
-      fill="none"
-      stroke="#ffd238"
-      stroke-width="8"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    />
-
-    <!-- Question brush -->
-    <path
-      d="M239 1050
-        Q220 1030 255 1020
-        L651 1014
-        Q695 1013 710 1033
-        L725 1055
-        Q739 1073 722 1091
-        Q741 1113 724 1130
-        Q743 1150 714 1171
-        L298 1230
-        Q267 1238 254 1216
-        Q230 1209 241 1187
-        Q217 1168 239 1147
-        Q218 1125 238 1104
-        Q216 1080 239 1050Z"
-      fill="url(#questionBrush)"
-    />
-
-    <path
-      d="M251 1038 Q443 1015 692 1034 M268 1212 Q469 1191 694 1170"
-      fill="none"
-      stroke="#fff18b"
-      stroke-width="4"
-      opacity=".55"
-    />
-
-    <!-- Brush accents -->
-    <path
-      d="M767 1081 l35 -25 M776 1131 l40 9 M751 1182 l26 27 M157 1180 l34 -8 M189 1213 l-20 19"
-      stroke="#ffd238"
-      stroke-width="9"
-      stroke-linecap="round"
-    />
-
-    <!-- Question text -->
-    <text
-      x="470"
-      y="1105"
-      text-anchor="middle"
-      fill="#07142d"
-      font-family="${FONTS.heading}"
-      font-size="${questionFontSize}"
-      font-weight="900"
-    >${escapeXml(questionLines[0])}</text>
-
-    <text
-      x="470"
-      y="1174"
-      text-anchor="middle"
-      fill="#07142d"
-      font-family="${FONTS.heading}"
-      font-size="${questionFontSize}"
-      font-weight="900"
-    >${escapeXml(questionLines[1])}</text>
-
-    <!-- Hint container -->
-    <rect
-      x="103"
-      y="1276"
-      width="725"
-      height="142"
-      rx="72"
-      fill="#030e26"
-      stroke="#0751aa"
-      stroke-width="3"
-    />
-
-    <!-- Lightbulb icon -->
-    <circle
-      cx="192"
-      cy="1347"
-      r="40"
-      fill="#ffd52c"
-      opacity=".1"
-    />
-
-    <path
-      d="M174 1343 C174 1318 210 1316 211 1343 C211 1355 201 1362 201 1372 H184 C184 1361 174 1354 174 1343Z"
-      fill="none"
-      stroke="#ffd32b"
-      stroke-width="5"
-    />
-
-    <path
-      d="M184 1378 H201 M187 1386 H198 M192 1329 V1354 M181 1342 L192 1354 L203 1342"
-      fill="none"
-      stroke="#ffd32b"
-      stroke-width="4"
-      stroke-linecap="round"
-    />
-
-    <path
-      d="M164 1309 l-10 -12 M219 1309 l11 -12 M154 1344 h-13 M230 1344 h13"
-      fill="none"
-      stroke="#ffd32b"
-      stroke-width="4"
-      stroke-linecap="round"
-    />
-
-    <!-- Hint divider -->
-    <path
-      d="M266 1309 V1386"
-      stroke="#0875ff"
-      stroke-width="4"
-    />
-
-    <!-- Hint text -->
-    <text
-      x="303"
-      y="1338"
-      fill="#f0f1ff"
-      font-family="${FONTS.handwritten}"
-      font-size="${hintFontSize}"
-      font-style="italic"
-      font-weight="600"
-    >${escapeXml(hintLines[0])}</text>
-
-    <text
-      x="303"
-      y="1381"
-      fill="#f0f1ff"
-      font-family="${FONTS.handwritten}"
-      font-size="${hintFontSize}"
-      font-style="italic"
-      font-weight="600"
-    >${escapeXml(hintLines[1])}</text>
-
-    <!-- Thinking face illustration -->
-    <g transform="translate(765 1347)">
-      <!-- Face -->
-      <circle
-        cx="0"
-        cy="0"
-        r="27"
-        fill="#ffd34a"
-        stroke="#e9a91d"
-        stroke-width="2"
-      />
-
-      <!-- Left eyebrow -->
-      <path
-        d="M-15 -10 Q-9 -16 -3 -11"
-        fill="none"
-        stroke="#70451c"
-        stroke-width="3"
-        stroke-linecap="round"
-      />
-
-      <!-- Right eyebrow -->
-      <path
-        d="M6 -13 Q13 -17 18 -10"
-        fill="none"
-        stroke="#70451c"
-        stroke-width="3"
-        stroke-linecap="round"
-      />
-
-      <!-- Eyes -->
-      <circle cx="-9" cy="-3" r="3" fill="#382b24"/>
-      <circle cx="11" cy="-3" r="3" fill="#382b24"/>
-
-      <!-- Mouth -->
-      <path
-        d="M-5 13 Q1 8 7 13"
-        fill="none"
-        stroke="#70451c"
-        stroke-width="3"
-        stroke-linecap="round"
-      />
-
-      <!-- Thinking hand -->
-      <path
-        d="M-5 27 Q-8 17 1 14 L10 12 Q15 11 16 15 Q17 19 12 20 L7 22 Q12 25 10 30"
-        fill="#f4b52f"
-        stroke="#70451c"
-        stroke-width="2.5"
-        stroke-linejoin="round"
-      />
-
-      <!-- Finger detail -->
-      <path
-        d="M-3 23 Q0 26 3 28"
-        fill="none"
-        stroke="#70451c"
-        stroke-width="2"
-        stroke-linecap="round"
-      />
-    </g>
-
-    <!-- Footer -->
-    <path
-      d="M154 1487 H183 M777 1487 H806"
-      stroke="#8799ff"
-      stroke-width="3"
-      stroke-linecap="round"
-    />
-
-    <!-- Comment icon -->
-    <path
-      d="M235 1463 C212 1463 212 1499 235 1509 L230 1525 L249 1512 C274 1511 279 1482 261 1469 C254 1464 245 1463 235 1463Z"
-      fill="none"
-      stroke="#933bff"
-      stroke-width="5"
-      stroke-linejoin="round"
-    />
-
-    <circle cx="234" cy="1488" r="3.5" fill="#a35cff"/>
-    <circle cx="245" cy="1488" r="3.5" fill="#a35cff"/>
-    <circle cx="256" cy="1488" r="3.5" fill="#a35cff"/>
-
-    <text
-      x="282"
-      y="1498"
-      fill="#8199ff"
-      font-family="${FONTS.body}"
-      font-size="19"
-      font-weight="700"
-      letter-spacing="3.3"
-    >${outputPrompt}</text>
-
-  </svg>`;
+  <path d="M141 1493h28M762 1493h28" stroke="#4f5cb8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M221 1471C190 1471 190 1508 208 1511L204 1520L223 1514C252 1514 252 1471 221 1471Z" fill="none" stroke="#6a2ce8" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M211 1493h1M221 1493h1M231 1493h1" stroke="#8a4cf5" stroke-width="6" stroke-linecap="round"/>
+  ${draw(FOOTNOTE, FONTS.label, 18, 267, 1499, { letterSpacing: footSpacing, attrs: 'fill="#7d86c8"' })}
+  </g>
+</svg>`;
 }
 
-export async function generateTeaserImage(
-  content: TeaserContent,
-  outputPath: string,
-) {
+export async function generateTeaserImage(content: TeaserContent, outputPath: string) {
   await mkdir(path.dirname(outputPath), { recursive: true });
-
-  const svg = svgFor(content);
-
-  await sharp(Buffer.from(svg))
-    .png()
-    .toFile(outputPath);
-
+  await sharp(Buffer.from(svgFor(content))).png().toFile(outputPath);
   return outputPath;
 }

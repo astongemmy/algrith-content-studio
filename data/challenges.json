@@ -353,8 +353,146 @@
       "answer": "3\n4\n5"
     },
     "teaserUrl": "/generated/466e8387-648c-4b1a-8611-578a34cf8f6f.png",
-    "status": "pending",
+    "status": "rejected",
     "createdAt": "2026-12-29T18:58:37.090Z",
-    "updatedAt": "2026-12-29T18:58:37.090Z"
+    "updatedAt": "2026-12-29T19:13:49.325Z"
+  },
+  {
+    "id": "8d330c8c-2700-4a22-a2d7-e68ee3768695",
+    "challenge": {
+      "title": "Closure Leak",
+      "category": "Closures and lexical environments",
+      "headline": "What gets logged?",
+      "question": "What gets logged?",
+      "hint": "Think about which scope the name comes from...",
+      "difficulty": "intermediate",
+      "code": "let name = 'outer';\nfunction f() {\n  let name = 'inner';\n  function g() { console.log(name); }\n  return g;\n}\nconst fn = f();\nfn();",
+      "explanation": "The inner function g accesses the lexical environment of f, where name is declared as 'inner'. Even though f returns a new function, it retains access to its own scope's variables via closure.",
+      "caption": "Watch out for hidden scopes! #js",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ],
+      "answer": "inner"
+    },
+    "teaserUrl": "/generated/d24aa163-136a-45b8-9230-e9f975f02b29.png",
+    "status": "rejected",
+    "createdAt": "2026-12-29T19:19:48.317Z",
+    "updatedAt": "2026-12-29T19:27:42.303Z"
+  },
+  {
+    "id": "45e5b83f-28cc-4f96-a269-c87aab1ac5aa",
+    "challenge": {
+      "title": "Lexical Shadowing Trap",
+      "category": "Closures and Scope",
+      "headline": "What gets logged?",
+      "question": "What gets logged?",
+      "hint": "Think about which scope the name comes from...",
+      "difficulty": "intermediate",
+      "code": "let name = 'outer';\nfunction f() {\n  let name = 'inner';\n  function g() { console.log(name); }\n  return g();\n}\nconsole.log(name);\nconsole.log(f());",
+      "explanation": "The outer name is 'outer'. Inside f, 'name' shadows it with 'inner', so g logs 'inner'. The closure captures the lexical environment where 'name' was defined as 'inner'.",
+      "caption": "Watch out for shadowing! 🕵️‍♂️ #JS #Algrith",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ],
+      "answer": "outer\ninner\nundefined"
+    },
+    "teaserUrl": "/generated/1434cd1d-1e0b-4b09-926b-0d4ef51fdc4a.png",
+    "status": "rejected",
+    "createdAt": "2026-12-29T19:27:53.536Z",
+    "updatedAt": "2026-12-29T19:28:18.097Z"
+  },
+  {
+    "id": "7a18df27-182c-4d5c-8ea1-ae0d4202febd",
+    "challenge": {
+      "title": "Closure Shadowing",
+      "category": "Closures and Scope",
+      "headline": "What gets logged?",
+      "question": "What gets logged?",
+      "hint": "Think about which scope the name comes from...",
+      "difficulty": "intermediate",
+      "code": "let name = 'outer';\nfunction f() {\n  let name = 'inner';\n  function g() { console.log(name); }\n  return g;\n}\nconsole.log(f().name);\nconsole.log(name);",
+      "explanation": "The inner function accesses the outer variable 'name' via closure, logging 'inner'. The global 'name' remains 'outer'.",
+      "caption": "Watch out for shadowing! 🕵️‍♂️ #JS #Algrith",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ],
+      "answer": "g\nouter"
+    },
+    "teaserUrl": "/generated/07a1c21c-fb0a-452b-b90f-dfeecadabda5.png",
+    "status": "rejected",
+    "createdAt": "2026-12-29T19:28:30.036Z",
+    "updatedAt": "2026-12-29T19:30:12.239Z"
+  },
+  {
+    "id": "dd791121-f6bf-4023-9215-2f2d24e8e910",
+    "challenge": {
+      "title": "Closure Shadowing Trap",
+      "category": "Closures and Scope",
+      "headline": "What gets logged?",
+      "question": "What gets logged?",
+      "hint": "Think about which scope the name comes from...",
+      "difficulty": "intermediate",
+      "code": "let name = 'outer';\nfunction f() {\n  let name = 'inner';\n  function g() { console.log(name); }\n  return g;\n}\nconsole.log(f().name);\nconsole.log(name);",
+      "explanation": "The first log prints undefined because f returns a function whose closure captures 'inner', but accessing .name on the returned function fails. The second log prints 'outer' as it accesses the outer lexical environment.",
+      "caption": "Watch out for shadowing! 🕵️‍♂️ #JS",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ],
+      "answer": "g\nouter"
+    },
+    "teaserUrl": "/generated/9f7ad195-0023-4428-b785-bac7ee31d8bc.png",
+    "status": "rejected",
+    "createdAt": "2026-12-29T19:30:25.314Z",
+    "updatedAt": "2026-12-30T08:38:09.940Z"
+  },
+  {
+    "id": "d5a3e66d-759a-4467-b832-3fb1087ff357",
+    "challenge": {
+      "title": "Lexical Shadowing Trap",
+      "category": "Closures and Scope",
+      "headline": "What gets logged?",
+      "question": "What gets logged?",
+      "hint": "Think about which scope the name comes from...",
+      "difficulty": "intermediate",
+      "code": "let name = 'outer';\nfunction f() {\n  let name = 'inner';\n  function g() { console.log(name); }\n  return g();\n}\nconsole.log(f());\nconsole.log(name);\n",
+      "explanation": "The inner function g accesses the lexical environment of f, retrieving 'inner'. The outer name remains unchanged after f returns.",
+      "caption": "Watch out for shadowing! 🕵️‍♂️ #JS",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ],
+      "answer": "inner\nundefined\nouter"
+    },
+    "teaserUrl": "/generated/6ef0eefc-63dd-4bf7-b965-51f275a9cd0a.png",
+    "status": "rejected",
+    "createdAt": "2026-12-30T08:47:10.012Z",
+    "updatedAt": "2026-12-30T08:51:07.378Z"
+  },
+  {
+    "id": "a454dc90-e74a-4b09-9d0d-6a7ef0485658",
+    "challenge": {
+      "title": "Lexical Shadowing",
+      "category": "Closures and Scope",
+      "headline": "What gets logged?",
+      "question": "What gets logged?",
+      "hint": "Think about which scope the name comes from...",
+      "difficulty": "intermediate",
+      "code": "let name = 'outer';\nfunction f() {\n  let name = 'inner';\n  console.log(name);\n  function g() { console.log(name); }\n  return g();\n}\nconsole.log(f());",
+      "explanation": "The inner function g accesses the lexical environment of f, retrieving 'inner' due to closure, while f itself logs 'inner'.",
+      "caption": "Watch out for shadowing! 🕵️‍♂️ #Algrith",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ],
+      "answer": "inner\ninner\nundefined"
+    },
+    "teaserUrl": "/generated/a01b7b8b-be0c-49cc-ba67-e09d184ccb55.png",
+    "status": "pending",
+    "createdAt": "2026-12-30T08:51:17.521Z",
+    "updatedAt": "2026-12-30T08:51:17.521Z"
   }
 ]

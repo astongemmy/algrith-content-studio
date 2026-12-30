@@ -26,11 +26,10 @@ export async function POST() {
 
     await generateTeaserImage(
       {
-        title: challenge.title,
-        category: challenge.category,
+        headline: challenge.headline,
         code: challenge.code,
         question: challenge.question,
-        hint: 'Think carefully about how JavaScript executes this code.',
+        hint: challenge.hint,
       },
       outputPath,
     );

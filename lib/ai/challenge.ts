@@ -220,6 +220,9 @@ import {
 const challengeSchema = z.object({
   title: z.string().min(1),
   category: z.string().min(1),
+  headline: z.string().min(1).max(30),
+  question: z.string().min(1).max(40),
+  hint: z.string().min(1).max(70),
 
   difficulty: z
     .string()
@@ -227,7 +230,6 @@ const challengeSchema = z.object({
     .pipe(z.enum(['intermediate', 'advanced'])),
 
   code: z.string().min(1),
-  question: z.string().min(1),
 
   explanation: z.string().default(
     'Review the JavaScript execution rules to understand the result.',
@@ -335,8 +337,14 @@ export async function generateChallenge(): Promise<Challenge> {
           "explanation": "Concise explanation",
           "caption": "Engaging TikTok caption",
           "hashtags": ["JavaScript", "Algrith"]
+          "headline": "What would be logged?",
+          "hint": "Think about which scope the name comes from...",
         }
-
+        
+        headline: 2 to 5 words, 30 characters at most, ending with "?".
+        question: 40 characters at most.
+        hint: 70 characters at most, specific to this code, without revealing the answer.
+        Keep every code line at 40 characters or fewer.
         difficulty must be exactly "intermediate" or "advanced".
         hashtags must be an array of strings.
         explanation must be a string.
