@@ -5,8 +5,7 @@ async function main() {
 
   await generateTeaserImage(
     {
-      title: 'What would be logged?',
-      category: 'JavaScript',
+      headline: 'What would be logged?',
       code: `const array = [];
 
 array.map(({ id }) =>

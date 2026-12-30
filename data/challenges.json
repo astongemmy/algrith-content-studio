@@ -15,7 +15,7 @@
         "Algrith"
       ]
     },
-    "teaserUrl": "/generated/dce25bac-e132-457f-8f87-c8a6167f276e.png",
+    "teaserUrl": "/api/teasers/dce25bac-e132-457f-8f87-c8a6167f276e.png",
     "status": "rejected",
     "createdAt": "2026-12-29T12:02:38.679Z",
     "updatedAt": "2026-12-29T12:10:33.055Z"
@@ -36,7 +36,7 @@
         "Algrith"
       ]
     },
-    "teaserUrl": "/generated/fab6a4fa-d412-4adc-91d7-5263caeb53be.png",
+    "teaserUrl": "/api/teasers/fab6a4fa-d412-4adc-91d7-5263caeb53be.png",
     "status": "rejected",
     "createdAt": "2026-12-29T12:10:52.791Z",
     "updatedAt": "2026-12-29T12:19:20.665Z"
@@ -57,7 +57,7 @@
         "Algrith"
       ]
     },
-    "teaserUrl": "/generated/ce6e5ab5-6ad1-42b4-b11e-c55a57aca294.png",
+    "teaserUrl": "/api/teasers/ce6e5ab5-6ad1-42b4-b11e-c55a57aca294.png",
     "status": "rejected",
     "createdAt": "2026-12-29T12:11:46.283Z",
     "updatedAt": "2026-12-29T12:19:07.753Z"
@@ -79,7 +79,7 @@
         "Coding"
       ]
     },
-    "teaserUrl": "/generated/e1b66111-dff4-4cba-874f-0301f22f5a64.png",
+    "teaserUrl": "/api/teasers/e1b66111-dff4-4cba-874f-0301f22f5a64.png",
     "status": "rejected",
     "createdAt": "2026-12-29T12:21:08.357Z",
     "updatedAt": "2026-12-29T12:47:47.746Z"
@@ -100,7 +100,7 @@
         "Algrith"
       ]
     },
-    "teaserUrl": "/generated/199b6b01-bf27-4fba-a66c-f19ac759761d.png",
+    "teaserUrl": "/api/teasers/199b6b01-bf27-4fba-a66c-f19ac759761d.png",
     "status": "rejected",
     "createdAt": "2026-12-29T12:53:17.591Z",
     "updatedAt": "2026-12-29T13:19:26.291Z"
@@ -121,7 +121,7 @@
       ],
       "answer": "3"
     },
-    "teaserUrl": "/generated/3c15fc14-eacb-4e5a-8b14-be29e655afe7.png",
+    "teaserUrl": "/api/teasers/3c15fc14-eacb-4e5a-8b14-be29e655afe7.png",
     "status": "rejected",
     "createdAt": "2026-12-29T13:19:34.472Z",
     "updatedAt": "2026-12-29T14:48:52.695Z"
@@ -142,7 +142,7 @@
       ],
       "answer": "3\n3\nundefined"
     },
-    "teaserUrl": "/generated/c70a6c21-be81-45b0-8a52-32bb43b5b4e0.png",
+    "teaserUrl": "/api/teasers/c70a6c21-be81-45b0-8a52-32bb43b5b4e0.png",
     "status": "rejected",
     "createdAt": "2026-12-29T14:53:50.938Z",
     "updatedAt": "2026-12-29T18:58:03.762Z"
@@ -163,7 +163,7 @@
       ],
       "answer": "1\n2\n3"
     },
-    "teaserUrl": "/generated/49f31fc5-62df-4132-a28b-869bd5ab7fd9.png",
+    "teaserUrl": "/api/teasers/49f31fc5-62df-4132-a28b-869bd5ab7fd9.png",
     "status": "rejected",
     "createdAt": "2026-12-29T15:03:28.720Z",
     "updatedAt": "2026-12-29T18:58:02.095Z"
@@ -184,7 +184,7 @@
       ],
       "answer": "5\n6\nResult: 2"
     },
-    "teaserUrl": "/generated/009b91bb-8acf-4158-b2a8-4b8e2a0df433.png",
+    "teaserUrl": "/api/teasers/009b91bb-8acf-4158-b2a8-4b8e2a0df433.png",
     "status": "rejected",
     "createdAt": "2026-12-29T15:06:13.977Z",
     "updatedAt": "2026-12-29T18:57:59.679Z"
@@ -205,7 +205,7 @@
       ],
       "answer": "6\n2"
     },
-    "teaserUrl": "/generated/9c7a8b56-53ec-4dd5-8295-f6343b4a911a.png",
+    "teaserUrl": "/api/teasers/9c7a8b56-53ec-4dd5-8295-f6343b4a911a.png",
     "status": "rejected",
     "createdAt": "2026-12-29T15:09:41.465Z",
     "updatedAt": "2026-12-29T18:57:58.101Z"
@@ -226,7 +226,7 @@
       ],
       "answer": "1\n2\n2"
     },
-    "teaserUrl": "/generated/a8882d07-05c7-4c0e-945b-b1ba952782d8.png",
+    "teaserUrl": "/api/teasers/a8882d07-05c7-4c0e-945b-b1ba952782d8.png",
     "status": "rejected",
     "createdAt": "2026-12-29T15:14:14.907Z",
     "updatedAt": "2026-12-29T18:57:56.288Z"
@@ -247,7 +247,7 @@
       ],
       "answer": "1\n2"
     },
-    "teaserUrl": "/generated/b358eb9b-cf1d-4058-8b18-37a9f7415f92.png",
+    "teaserUrl": "/api/teasers/b358eb9b-cf1d-4058-8b18-37a9f7415f92.png",
     "status": "rejected",
     "createdAt": "2026-12-29T15:14:36.840Z",
     "updatedAt": "2026-12-29T18:57:54.960Z"
@@ -268,7 +268,7 @@
       ],
       "answer": "15\n16"
     },
-    "teaserUrl": "/generated/afa67395-5403-42aa-a8bf-1e059bd30f72.png",
+    "teaserUrl": "/api/teasers/afa67395-5403-42aa-a8bf-1e059bd30f72.png",
     "status": "rejected",
     "createdAt": "2026-12-29T15:15:06.488Z",
     "updatedAt": "2026-12-29T18:57:53.250Z"
@@ -289,7 +289,7 @@
       ],
       "answer": "15"
     },
-    "teaserUrl": "/generated/7c5cdfb4-6be6-4c84-a51c-824f48d46c40.png",
+    "teaserUrl": "/api/teasers/7c5cdfb4-6be6-4c84-a51c-824f48d46c40.png",
     "status": "rejected",
     "createdAt": "2026-12-29T15:15:39.160Z",
     "updatedAt": "2026-12-29T18:58:08.649Z"
@@ -310,7 +310,7 @@
       ],
       "answer": "5\n6\nResult: 2"
     },
-    "teaserUrl": "/generated/e49e9ace-0ddd-48a1-b18c-c2e700d807ed.png",
+    "teaserUrl": "/api/teasers/e49e9ace-0ddd-48a1-b18c-c2e700d807ed.png",
     "status": "rejected",
     "createdAt": "2026-12-29T15:16:54.047Z",
     "updatedAt": "2026-12-29T18:57:51.588Z"
@@ -331,7 +331,7 @@
       ],
       "answer": "1\n2\n3"
     },
-    "teaserUrl": "/generated/1192b53b-8a5c-44c7-9dd7-26fe151f7e8f.png",
+    "teaserUrl": "/api/teasers/1192b53b-8a5c-44c7-9dd7-26fe151f7e8f.png",
     "status": "rejected",
     "createdAt": "2026-12-29T15:25:16.591Z",
     "updatedAt": "2026-12-29T18:57:46.733Z"
@@ -352,7 +352,7 @@
       ],
       "answer": "3\n4\n5"
     },
-    "teaserUrl": "/generated/466e8387-648c-4b1a-8611-578a34cf8f6f.png",
+    "teaserUrl": "/api/teasers/466e8387-648c-4b1a-8611-578a34cf8f6f.png",
     "status": "rejected",
     "createdAt": "2026-12-29T18:58:37.090Z",
     "updatedAt": "2026-12-29T19:13:49.325Z"
@@ -375,7 +375,7 @@
       ],
       "answer": "inner"
     },
-    "teaserUrl": "/generated/d24aa163-136a-45b8-9230-e9f975f02b29.png",
+    "teaserUrl": "/api/teasers/d24aa163-136a-45b8-9230-e9f975f02b29.png",
     "status": "rejected",
     "createdAt": "2026-12-29T19:19:48.317Z",
     "updatedAt": "2026-12-29T19:27:42.303Z"
@@ -398,7 +398,7 @@
       ],
       "answer": "outer\ninner\nundefined"
     },
-    "teaserUrl": "/generated/1434cd1d-1e0b-4b09-926b-0d4ef51fdc4a.png",
+    "teaserUrl": "/api/teasers/1434cd1d-1e0b-4b09-926b-0d4ef51fdc4a.png",
     "status": "rejected",
     "createdAt": "2026-12-29T19:27:53.536Z",
     "updatedAt": "2026-12-29T19:28:18.097Z"
@@ -421,7 +421,7 @@
       ],
       "answer": "g\nouter"
     },
-    "teaserUrl": "/generated/07a1c21c-fb0a-452b-b90f-dfeecadabda5.png",
+    "teaserUrl": "/api/teasers/07a1c21c-fb0a-452b-b90f-dfeecadabda5.png",
     "status": "rejected",
     "createdAt": "2026-12-29T19:28:30.036Z",
     "updatedAt": "2026-12-29T19:30:12.239Z"
@@ -444,7 +444,7 @@
       ],
       "answer": "g\nouter"
     },
-    "teaserUrl": "/generated/9f7ad195-0023-4428-b785-bac7ee31d8bc.png",
+    "teaserUrl": "/api/teasers/9f7ad195-0023-4428-b785-bac7ee31d8bc.png",
     "status": "rejected",
     "createdAt": "2026-12-29T19:30:25.314Z",
     "updatedAt": "2026-12-30T08:38:09.940Z"
@@ -467,7 +467,7 @@
       ],
       "answer": "inner\nundefined\nouter"
     },
-    "teaserUrl": "/generated/6ef0eefc-63dd-4bf7-b965-51f275a9cd0a.png",
+    "teaserUrl": "/api/teasers/6ef0eefc-63dd-4bf7-b965-51f275a9cd0a.png",
     "status": "rejected",
     "createdAt": "2026-12-30T08:47:10.012Z",
     "updatedAt": "2026-12-30T08:51:07.378Z"
@@ -490,9 +490,55 @@
       ],
       "answer": "inner\ninner\nundefined"
     },
-    "teaserUrl": "/generated/a01b7b8b-be0c-49cc-ba67-e09d184ccb55.png",
+    "teaserUrl": "/api/teasers/a01b7b8b-be0c-49cc-ba67-e09d184ccb55.png",
     "status": "pending",
     "createdAt": "2026-12-30T08:51:17.521Z",
     "updatedAt": "2026-12-30T08:51:17.521Z"
+  },
+  {
+    "id": "1ceda8ac-2b2e-4483-b42e-a680c191db26",
+    "challenge": {
+      "title": "Closure Shadowing",
+      "category": "Closures and Scope",
+      "headline": "What gets logged?",
+      "question": "What gets logged?",
+      "hint": "Think about which scope the name comes from...",
+      "difficulty": "intermediate",
+      "code": "let name = 'outer';\nfunction f() {\n  let name = 'inner';\n  function g() { console.log(name); }\n  return g;\n}\nconsole.log(f().name);",
+      "explanation": "The closure captures the lexical environment of 'f', where 'name' is 'inner'. The property access .name on the returned function resolves to this local variable, not the outer one.",
+      "caption": "Watch out for hidden scopes! #js #coding",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ],
+      "answer": "g"
+    },
+    "teaserUrl": "/api/teasers/e4358b0e-d3ae-4e3c-aa9d-60ce1b929fd9.png",
+    "status": "pending",
+    "createdAt": "2026-12-30T09:19:46.462Z",
+    "updatedAt": "2026-12-30T09:19:46.462Z"
+  },
+  {
+    "id": "ef616e9b-b342-4977-9bd4-8319c60f6288",
+    "challenge": {
+      "title": "Closure Shadowing Trap",
+      "category": "Closures and Scope",
+      "headline": "What gets logged?",
+      "question": "What gets logged?",
+      "hint": "Think about which scope the name comes from...",
+      "difficulty": "intermediate",
+      "code": "let name = 'outer';\nfunction f() {\n  let name = 'inner';\n  function g() { console.log(name); }\n  return g;\n}\nconsole.log(f().name);\nconsole.log(name);\nconsole.log('end');",
+      "explanation": "The first log prints undefined because name is shadowed by inner. The second log prints outer due to closure capturing the lexical environment. The third line logs end.",
+      "caption": "Shadowing magic! 🪄 #js #coding",
+      "hashtags": [
+        "JavaScript",
+        "Algrith"
+      ],
+      "answer": "g\nouter\nend"
+    },
+    "teaserUrl": "/api/teasers/d91e6ef7-b3d5-40a7-849e-d68107e633a0.png",
+    "status": "approved",
+    "createdAt": "2026-12-30T10:21:19.093Z",
+    "updatedAt": "2026-12-30T13:41:34.605Z"
   }
 ]

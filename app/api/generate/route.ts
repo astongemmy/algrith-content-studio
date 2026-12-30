@@ -14,7 +14,7 @@ export async function POST() {
 
     const outputDirectory = path.join(
       process.cwd(),
-      'public',
+      'storage',
       'generated',
     );
 
@@ -22,7 +22,7 @@ export async function POST() {
 
     const filename = `${randomUUID()}.png`;
     const outputPath = path.join(outputDirectory, filename);
-    const teaserUrl = `/generated/${filename}`;
+    const teaserUrl = `/api/teasers/${filename}`;
 
     await generateTeaserImage(
       {

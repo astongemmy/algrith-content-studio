@@ -1,51 +1,126 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 
-import type {
-  ChallengeRecord,
-  ChallengeStatus,
-} from '@/lib/storage/challenges';
-
+import type { ChallengeRecord, ChallengeStatus } from '@/lib/storage/challenges';
 import styles from './dashboard.module.css';
 
-export default function Dashboard() {
-  const [challenges, setChallenges] = useState<ChallengeRecord[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [generating, setGenerating] = useState(false);
-  const [updating, setUpdating] = useState(false);
-  const [error, setError] = useState('');
+type Filter = 'all' | ChallengeStatus;
 
-  const selected = challenges.find(
-    (item) => item.id === selectedId,
+const FILTERS: Filter[] = ['all', 'pending', 'approved', 'rejected'];
+
+const Stat = ({ label, value }: { label: string; value: number }) => {
+  return (
+    <div className={styles.stat}>
+      <span>{label}</span>
+      <strong>{value}</strong>
+    </div>
   );
+};
 
-  async function loadChallenges() {
-    const response = await fetch('/api/challenges');
-    const result = await response.json();
+const fetchChallenges = async (): Promise<ChallengeRecord[]> => {
+  const response = await fetch('/api/challenges');
+  const result = await response.json();
 
-    if (!response.ok || !result.success) {
-      throw new Error(result.error || 'Unable to load challenges.');
-    }
-
-    setChallenges(result.challenges);
-
-    if (!selectedId && result.challenges.length) {
-      setSelectedId(result.challenges[0].id);
-    }
+  if (!response.ok || !result.success) {
+    throw new Error(result.error || 'Unable to load challenges.');
   }
 
-  useEffect(() => {
-    loadChallenges()
-      .catch((error) => setError(error.message))
-      .finally(() => setLoading(false));
-  }, []);
+  return result.challenges;
+};
 
-  async function generateChallenge() {
+const Status = ({ status }: { status: ChallengeStatus }) => {
+  return (
+    <span className={`${styles.status} ${styles[status]}`}>
+      {status}
+    </span>
+  );
+};
+
+const formatHashtags = (hashtags: string[]) => {
+  return hashtags.map((tag) => (tag.startsWith('#') ? tag : `#${tag}`)).join(' ');
+};
+
+const formatElapsed = (seconds: number) => {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+};
+
+const Dashboard = () => {
+  const [pendingStatus, setPendingStatus] = useState<ChallengeStatus | null>(null);
+  const [challenges, setChallenges] = useState<ChallengeRecord[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [generating, setGenerating] = useState(false);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [copyMessage, setCopyMessage] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [elapsed, setElapsed] = useState(0);
+  const [error, setError] = useState('');
+
+  const visible = challenges.filter((item) => filter === 'all' || item.status === filter);
+  const selected = challenges.find((item) => item.id === selectedId);
+
+  const updateStatus = (status: ChallengeStatus) => async () => {
+    if (!selected) return;
+
+    setPendingStatus(status);
+    setError('');
+
+    try {
+      const response = await fetch(`/api/challenges/${selected.id}`, {
+        body: JSON.stringify({ status }),
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || 'Status update failed.');
+      }
+
+      setChallenges((current) => current.map((item) => (
+        item.id === selected.id ? result.record : item
+      )));
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Failed to update challenge.');
+    } finally {
+      setPendingStatus(null);
+    }
+  };
+
+  const deleteChallenge = (challengeId: string) => async () => {
+    if (!challengeId) return;
+    setError('');
+
+    try {
+      const response = await fetch(`/api/challenges/${challengeId}`, {
+        body: JSON.stringify({ challengeId }),
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || 'Status update failed.');
+      }
+
+      setChallenges((current) => current.filter(({ id }) => id !== challengeId));
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Failed to delete challenge.');
+    } finally {
+      setPendingStatus(null);
+    }
+  };
+
+  const generateChallenge = async () => {
     setGenerating(true);
+    setElapsed(0);
     setError('');
 
     try {
@@ -63,75 +138,59 @@ export default function Dashboard() {
 
       setChallenges((current) => [record, ...current]);
       setSelectedId(record.id);
+      setFilter('all');
     } catch (error) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : 'Failed to generate challenge.',
-      );
+      setError(error instanceof Error ? error.message : 'Failed to generate challenge.');
     } finally {
       setGenerating(false);
     }
-  }
+  };
 
-  async function updateStatus(status: ChallengeStatus) {
-    if (!selected) return;
-
-    setUpdating(true);
-    setError('');
-
-    try {
-      const response = await fetch(
-        `/api/challenges/${selected.id}`,
-        {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ status }),
-        },
-      );
-
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.error || 'Status update failed.');
-      }
-
-      setChallenges((current) =>
-        current.map((item) =>
-          item.id === selected.id ? result.record : item,
-        ),
-      );
-    } catch (error) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : 'Failed to update challenge.',
-      );
-    } finally {
-      setUpdating(false);
-    }
-  }
-
-  async function copyCaption() {
+  const copyCaption = async () => {
     if (!selected) return;
 
     const { caption, hashtags } = selected.challenge;
 
-    await navigator.clipboard.writeText(
-      `${caption}\n\n${hashtags.map((tag) =>
-        tag.startsWith('#') ? tag : `#${tag}`
-      ).join(' ')}`,
-    );
-  }
+    try {
+      await navigator.clipboard.writeText(`${caption}\n\n${formatHashtags(hashtags)}`);
+      setCopyMessage('Copied');
+    } catch {
+      setCopyMessage('Copy failed. Select the text and copy it.');
+    }
+
+    setTimeout(() => setCopyMessage(''), 2500);
+  };
 
   const counts = {
-    total: challenges.length,
-    pending: challenges.filter((item) => item.status === 'pending').length,
     approved: challenges.filter((item) => item.status === 'approved').length,
     rejected: challenges.filter((item) => item.status === 'rejected').length,
+    pending: challenges.filter((item) => item.status === 'pending').length,
+    total: challenges.length
   };
+
+  // Count the seconds and warn before leaving while a challenge is generating.
+  useEffect(() => {
+    if (!generating) return;
+
+    const timer = setInterval(() => setElapsed((value) => value + 1), 1000);
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('beforeunload', warn);
+    };
+  }, [generating]);
+
+  useEffect(() => {
+    fetchChallenges()
+    .then((records) => {
+      setSelectedId((current) => current ?? records[0]?.id ?? null);
+      setChallenges(records);
+    })
+    .catch((error) => setError(error.message))
+    .finally(() => setLoading(false));
+  }, []);
 
   return (
     <main className={styles.page}>
@@ -149,11 +208,24 @@ export default function Dashboard() {
           onClick={generateChallenge}
           disabled={generating}
         >
-          {generating ? 'Generating...' : '+ Generate challenge'}
+          {generating ? `Generating... ${formatElapsed(elapsed)}` : '+ Generate challenge'}
         </button>
       </header>
 
-      {error && <p className={styles.error}>{error}</p>}
+      {generating && (
+        <p className={styles.notice} role="status">
+          This can take several minutes. Keep this page open.
+        </p>
+      )}
+
+      {error && (
+        <div className={styles.error} role="alert">
+          <span>{error}</span>
+          <button onClick={() => setError('')} aria-label="Dismiss error">
+            ×
+          </button>
+        </div>
+      )}
 
       <section className={styles.stats}>
         <Stat label="Total" value={counts.total} />
@@ -166,21 +238,34 @@ export default function Dashboard() {
         <aside className={styles.sidebar}>
           <h2>Challenge history</h2>
 
+          <div className={styles.filters}>
+            {FILTERS.map((value) => (
+              <button
+                key={value}
+                aria-pressed={filter === value}
+                onClick={() => setFilter(value)}
+              >
+                {value}
+              </button>
+            ))}
+          </div>
+
           {loading ? (
             <p>Loading challenges...</p>
-          ) : challenges.length === 0 ? (
+          ) : visible.length === 0 ? (
             <p className={styles.empty}>
-              No challenges yet. Generate your first challenge.
+              {challenges.length === 0
+                ? 'No challenges yet. Generate your first challenge.'
+                : `No ${filter} challenges.`}
             </p>
           ) : (
             <div className={styles.history}>
-              {challenges.map((item) => (
-                <button
-                  key={item.id}
-                  className={`${styles.historyItem} ${
-                    selectedId === item.id ? styles.active : ''
-                  }`}
+              {visible.map((item) => (
+                <div
+                  className={`${styles.historyItem} ${selectedId === item.id ? styles.active : ''}`}
                   onClick={() => setSelectedId(item.id)}
+                  aria-current={selectedId === item.id}
+                  key={item.id}
                 >
                   <span className={styles.historyTitle}>
                     {item.challenge.title}
@@ -191,8 +276,17 @@ export default function Dashboard() {
                     {new Date(item.createdAt).toLocaleDateString()}
                   </span>
 
-                  <Status status={item.status} />
-                </button>
+                  <div className={styles.historyFooter}>
+                    <Status status={item.status} />
+
+                    <button
+                      className={`${styles.smallButton} ${styles.deleteButton}`}
+                      onClick={deleteChallenge(item.id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
               ))}
             </div>
           )}
@@ -222,17 +316,36 @@ export default function Dashboard() {
               </div>
 
               <div className={styles.previewLayout}>
-                <div className={styles.preview}>
-                  <Image
-                    src={selected.teaserUrl}
-                    alt={selected.challenge.title}
-                    fill
-                    unoptimized
-                    sizes="(max-width: 768px) 90vw, 360px"
-                  />
+                <div className={styles.previewColumn}>
+                  <div className={styles.preview}>
+                    <Image
+                      sizes="(max-width: 768px) 90vw, 360px"
+                      alt={selected.challenge.title}
+                      src={selected.teaserUrl}
+                      unoptimized
+                      fill
+                    />
+                  </div>
+
+                  <a
+                    download={`algrith-teaser-${selected.id.slice(0, 8)}.png`}
+                    className={styles.secondaryButton}
+                    href={selected.teaserUrl}
+                  >
+                    Download PNG
+                  </a>
                 </div>
 
                 <div className={styles.details}>
+                  {/* Older records have no headline or hint. */}
+                  {selected.challenge.headline && (
+                    <section className={styles.detailCard}>
+                      <h3>Headline and hint on the image</h3>
+                      <p>{selected.challenge.headline}</p>
+                      <p>{selected.challenge.hint}</p>
+                    </section>
+                  )}
+
                   <section className={styles.detailCard}>
                     <h3>Challenge code</h3>
                     <pre>
@@ -259,9 +372,7 @@ export default function Dashboard() {
                     <h3>TikTok caption</h3>
                     <p>{selected.challenge.caption}</p>
                     <p className={styles.hashtags}>
-                      {selected.challenge.hashtags.map((tag) =>
-                        tag.startsWith('#') ? tag : `#${tag}`
-                      ).join(' ')}
+                      {formatHashtags(selected.challenge.hashtags)}
                     </p>
 
                     <button
@@ -270,33 +381,44 @@ export default function Dashboard() {
                     >
                       Copy caption and hashtags
                     </button>
+                    <span className={styles.copyMessage} role="status">
+                      {copyMessage}
+                    </span>
                   </section>
                 </div>
               </div>
 
               <div className={styles.reviewActions}>
                 <button
+                  disabled={pendingStatus !== null || selected.status === 'rejected'}
+                  onClick={updateStatus('rejected')}
                   className={styles.rejectButton}
-                  disabled={updating}
-                  onClick={() => updateStatus('rejected')}
                 >
-                  Reject
+                  {pendingStatus === 'rejected' ? 'Saving...' : 'Reject'}
                 </button>
 
                 <button
+                  disabled={pendingStatus !== null || selected.status === 'pending'}
+                  onClick={updateStatus('pending')}
                   className={styles.pendingButton}
-                  disabled={updating}
-                  onClick={() => updateStatus('pending')}
                 >
-                  Mark pending
+                  {pendingStatus === 'pending' ? 'Saving...' : 'Mark pending'}
                 </button>
 
                 <button
+                  disabled={pendingStatus !== null || selected.status === 'approved'}
+                  onClick={updateStatus('approved')}
                   className={styles.approveButton}
-                  disabled={updating}
-                  onClick={() => updateStatus('approved')}
                 >
-                  {updating ? 'Saving...' : 'Approve challenge'}
+                  {pendingStatus === 'approved' ? 'Saving...' : 'Approve challenge'}
+                </button>
+
+                <button
+                  disabled={pendingStatus !== null || selected.status === 'deleted'}
+                  onClick={updateStatus('deleted')}
+                  className={styles.deleteButton}
+                >
+                  {pendingStatus === 'deleted' ? 'Saving...' : 'Delete challenge'}
                 </button>
               </div>
             </>
@@ -305,21 +427,6 @@ export default function Dashboard() {
       </section>
     </main>
   );
-}
+};
 
-function Stat({ label, value }: { label: string; value: number }) {
-  return (
-    <div className={styles.stat}>
-      <span>{label}</span>
-      <strong>{value}</strong>
-    </div>
-  );
-}
-
-function Status({ status }: { status: ChallengeStatus }) {
-  return (
-    <span className={`${styles.status} ${styles[status]}`}>
-      {status}
-    </span>
-  );
-}
+export default Dashboard;
