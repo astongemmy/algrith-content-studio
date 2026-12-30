@@ -1,8 +1,8 @@
-
 import { NextResponse } from 'next/server';
+
 import { getChallenges } from '@/lib/storage/challenges';
 
-export async function GET() {
+export const GET = async () => {
   try {
     const challenges = await getChallenges();
 
@@ -13,12 +13,9 @@ export async function GET() {
   } catch (error) {
     console.error('Failed to retrieve challenges:', error);
 
-    return NextResponse.json(
-      {
-        success: false,
-        error: 'Failed to retrieve challenges.',
-      },
-      { status: 500 },
-    );
+    return NextResponse.json({
+      error: 'Failed to retrieve challenges.',
+      success: false
+    }, { status: 500 });
   }
-}
+};

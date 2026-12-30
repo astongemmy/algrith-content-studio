@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { MouseEvent, useEffect, useState } from 'react';
 import Image from 'next/image';
 
 import type { ChallengeRecord, ChallengeStatus } from '@/lib/storage/challenges';
@@ -57,8 +57,53 @@ const Dashboard = () => {
   const [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState('');
 
-  const visible = challenges.filter((item) => filter === 'all' || item.status === filter);
+  const visible = challenges.filter((item) => (filter === 'all' || item.status === filter) && item.status !== 'deleted');
   const selected = challenges.find((item) => item.id === selectedId);
+
+  const counts = challenges.reduce((acc, challenge) => {
+    if (challenge.status === 'approved') acc.approved = acc.approved + 1;
+    if (challenge.status === 'rejected') acc.rejected = acc.rejected + 1;
+    if (challenge.status === 'pending') acc.pending = acc.pending + 1;
+
+    const { total, ...rest } = acc;
+
+    acc.total = Object.values(rest).reduce((acc, item) => acc + item);
+    return acc;
+  }, {
+    rejected: 0,
+    approved: 0,
+    pending: 0,
+    total: 0
+  });
+
+  const deleteChallenge = (challengeId: string) => async (e: MouseEvent) => {
+    e.stopPropagation();
+    if (!challengeId) return;
+
+    setPendingStatus('deleted');
+    setError('');
+
+    try {
+      const response = await fetch(`/api/challenges/${challengeId}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || 'Delete update failed.');
+      }
+
+      setChallenges((current) => current.filter(({ id }) => id !== challengeId));
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Failed to delete challenge.');
+    } finally {
+      setPendingStatus(null);
+    }
+  };
 
   const updateStatus = (status: ChallengeStatus) => async () => {
     if (!selected) return;
@@ -91,31 +136,8 @@ const Dashboard = () => {
     }
   };
 
-  const deleteChallenge = (challengeId: string) => async () => {
-    if (!challengeId) return;
-    setError('');
-
-    try {
-      const response = await fetch(`/api/challenges/${challengeId}`, {
-        body: JSON.stringify({ challengeId }),
-        method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      });
-
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.error || 'Status update failed.');
-      }
-
-      setChallenges((current) => current.filter(({ id }) => id !== challengeId));
-    } catch (error) {
-      setError(error instanceof Error ? error.message : 'Failed to delete challenge.');
-    } finally {
-      setPendingStatus(null);
-    }
+  const selectChallenge = (id: string) => () => {
+    setSelectedId(id)
   };
 
   const generateChallenge = async () => {
@@ -159,13 +181,6 @@ const Dashboard = () => {
     }
 
     setTimeout(() => setCopyMessage(''), 2500);
-  };
-
-  const counts = {
-    approved: challenges.filter((item) => item.status === 'approved').length,
-    rejected: challenges.filter((item) => item.status === 'rejected').length,
-    pending: challenges.filter((item) => item.status === 'pending').length,
-    total: challenges.length
   };
 
   // Count the seconds and warn before leaving while a challenge is generating.
@@ -236,7 +251,7 @@ const Dashboard = () => {
 
       <section className={styles.workspace}>
         <aside className={styles.sidebar}>
-          <h2>Challenge history</h2>
+          <h2>Challenge history ({visible.length})</h2>
 
           <div className={styles.filters}>
             {FILTERS.map((value) => (
@@ -263,8 +278,8 @@ const Dashboard = () => {
               {visible.map((item) => (
                 <div
                   className={`${styles.historyItem} ${selectedId === item.id ? styles.active : ''}`}
-                  onClick={() => setSelectedId(item.id)}
                   aria-current={selectedId === item.id}
+                  onClick={selectChallenge(item.id)}
                   key={item.id}
                 >
                   <span className={styles.historyTitle}>
@@ -322,6 +337,7 @@ const Dashboard = () => {
                       sizes="(max-width: 768px) 90vw, 360px"
                       alt={selected.challenge.title}
                       src={selected.teaserUrl}
+                      loading="eager"
                       unoptimized
                       fill
                     />

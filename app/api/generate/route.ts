@@ -1,17 +1,17 @@
 
 import { NextResponse } from 'next/server';
 import { mkdir } from 'node:fs/promises';
-import path from 'node:path';
 import { randomUUID } from 'node:crypto';
+import path from 'node:path';
 
-import { generateChallenge } from '@/lib/ai/challenge';
 import { generateTeaserImage } from '@/lib/generators/teaser-template';
 import { saveChallenge } from '@/lib/storage/challenges';
+import { generateChallenge } from '@/lib/ai/challenge';
 
-export async function POST() {
+export const POST = async () => {
   try {
     const challenge = await generateChallenge();
-
+    
     const outputDirectory = path.join(
       process.cwd(),
       'storage',
@@ -24,16 +24,7 @@ export async function POST() {
     const outputPath = path.join(outputDirectory, filename);
     const teaserUrl = `/api/teasers/${filename}`;
 
-    await generateTeaserImage(
-      {
-        headline: challenge.headline,
-        code: challenge.code,
-        question: challenge.question,
-        hint: challenge.hint,
-      },
-      outputPath,
-    );
-
+    await generateTeaserImage(challenge, outputPath);
     const record = await saveChallenge(challenge, teaserUrl);
 
     return NextResponse.json({
@@ -43,12 +34,9 @@ export async function POST() {
   } catch (error) {
     console.error('Challenge generation failed:', error);
 
-    return NextResponse.json(
-      {
-        success: false,
-        error: 'Failed to generate challenge.',
-      },
-      { status: 500 },
-    );
+    return NextResponse.json({
+      error: 'Failed to generate challenge.',
+      success: false
+    }, { status: 500 });
   }
-}
+};

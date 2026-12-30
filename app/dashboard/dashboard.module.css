@@ -22,12 +22,12 @@
   font-weight: 700;
   cursor: pointer;
 }
+.smallButton { line-height: normal; padding: 3px 6px; font-size: x-small; }
 .generateButton, .approveButton { background: #a78bfa; color: #100b20; }
 .rejectButton { background: #7f1d1d; color: #fecaca; }
 .pendingButton, .secondaryButton { background: #26334a; color: #e2e8f0; }
 .deleteButton { background: #cf1b1b; color: #e2e8f0; }
 button:disabled { opacity: 0.55; cursor: not-allowed; }
-.smallButton { padding: 3px 6px; font-size: x-small }
 
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .stat {

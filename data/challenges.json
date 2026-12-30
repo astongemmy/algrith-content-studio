@@ -16,9 +16,9 @@
       ]
     },
     "teaserUrl": "/api/teasers/dce25bac-e132-457f-8f87-c8a6167f276e.png",
-    "status": "rejected",
+    "status": "deleted",
     "createdAt": "2026-12-29T12:02:38.679Z",
-    "updatedAt": "2026-12-29T12:10:33.055Z"
+    "updatedAt": "2026-12-30T15:22:31.086Z"
   },
   {
     "id": "d1d51a89-247e-4aa0-80ce-aa032891e121",
@@ -37,9 +37,9 @@
       ]
     },
     "teaserUrl": "/api/teasers/fab6a4fa-d412-4adc-91d7-5263caeb53be.png",
-    "status": "rejected",
+    "status": "deleted",
     "createdAt": "2026-12-29T12:10:52.791Z",
-    "updatedAt": "2026-12-29T12:19:20.665Z"
+    "updatedAt": "2026-12-30T15:22:35.815Z"
   },
   {
     "id": "1196ab6d-920c-4653-9716-9f80a3b27ddc",
@@ -58,9 +58,9 @@
       ]
     },
     "teaserUrl": "/api/teasers/ce6e5ab5-6ad1-42b4-b11e-c55a57aca294.png",
-    "status": "rejected",
+    "status": "deleted",
     "createdAt": "2026-12-29T12:11:46.283Z",
-    "updatedAt": "2026-12-29T12:19:07.753Z"
+    "updatedAt": "2026-12-30T15:22:26.971Z"
   },
   {
     "id": "8acc2c9a-f9b4-43c7-89d8-e9715485deac",
@@ -80,9 +80,9 @@
       ]
     },
     "teaserUrl": "/api/teasers/e1b66111-dff4-4cba-874f-0301f22f5a64.png",
-    "status": "rejected",
+    "status": "deleted",
     "createdAt": "2026-12-29T12:21:08.357Z",
-    "updatedAt": "2026-12-29T12:47:47.746Z"
+    "updatedAt": "2026-12-30T15:28:41.310Z"
   },
   {
     "id": "12a8591e-692e-467e-9727-5dd1e7ecb2fc",
@@ -101,9 +101,9 @@
       ]
     },
     "teaserUrl": "/api/teasers/199b6b01-bf27-4fba-a66c-f19ac759761d.png",
-    "status": "rejected",
+    "status": "deleted",
     "createdAt": "2026-12-29T12:53:17.591Z",
-    "updatedAt": "2026-12-29T13:19:26.291Z"
+    "updatedAt": "2026-12-30T15:29:14.177Z"
   },
   {
     "id": "cf60b606-0f65-46e0-a4f1-1c0919fa2fc5",
@@ -122,9 +122,9 @@
       "answer": "3"
     },
     "teaserUrl": "/api/teasers/3c15fc14-eacb-4e5a-8b14-be29e655afe7.png",
-    "status": "rejected",
+    "status": "deleted",
     "createdAt": "2026-12-29T13:19:34.472Z",
-    "updatedAt": "2026-12-29T14:48:52.695Z"
+    "updatedAt": "2026-12-30T15:23:39.665Z"
   },
   {
     "id": "6b25ab3f-b0e5-454d-8311-47534e09d69f",
@@ -143,9 +143,9 @@
       "answer": "3\n3\nundefined"
     },
     "teaserUrl": "/api/teasers/c70a6c21-be81-45b0-8a52-32bb43b5b4e0.png",
-    "status": "rejected",
+    "status": "deleted",
     "createdAt": "2026-12-29T14:53:50.938Z",
-    "updatedAt": "2026-12-29T18:58:03.762Z"
+    "updatedAt": "2026-12-30T15:23:46.033Z"
   },
   {
     "id": "97f227b0-572f-46cd-8ddd-c5e242b65ed0",
@@ -164,9 +164,9 @@
       "answer": "1\n2\n3"
     },
     "teaserUrl": "/api/teasers/49f31fc5-62df-4132-a28b-869bd5ab7fd9.png",
-    "status": "rejected",
+    "status": "deleted",
     "createdAt": "2026-12-29T15:03:28.720Z",
-    "updatedAt": "2026-12-29T18:58:02.095Z"
+    "updatedAt": "2026-12-30T15:45:01.808Z"
   },
   {
     "id": "46e14fcc-88b0-4502-a3c4-5d3c487c8f45",
@@ -185,9 +185,9 @@
       "answer": "5\n6\nResult: 2"
     },
     "teaserUrl": "/api/teasers/009b91bb-8acf-4158-b2a8-4b8e2a0df433.png",
-    "status": "rejected",
+    "status": "deleted",
     "createdAt": "2026-12-29T15:06:13.977Z",
-    "updatedAt": "2026-12-29T18:57:59.679Z"
+    "updatedAt": "2026-12-30T15:29:20.877Z"
   },
   {
     "id": "89d4f271-43f5-427d-bf1b-9fdbd0e6a354",
@@ -206,9 +206,9 @@
       "answer": "6\n2"
     },
     "teaserUrl": "/api/teasers/9c7a8b56-53ec-4dd5-8295-f6343b4a911a.png",
-    "status": "rejected",
+    "status": "deleted",
     "createdAt": "2026-12-29T15:09:41.465Z",
-    "updatedAt": "2026-12-29T18:57:58.101Z"
+    "updatedAt": "2026-12-30T15:31:41.884Z"
   },
   {
     "id": "a657ecb1-38da-4782-ab99-2d75842799d2",
@@ -227,9 +227,9 @@
       "answer": "1\n2\n2"
     },
     "teaserUrl": "/api/teasers/a8882d07-05c7-4c0e-945b-b1ba952782d8.png",
-    "status": "rejected",
+    "status": "deleted",
     "createdAt": "2026-12-29T15:14:14.907Z",
-    "updatedAt": "2026-12-29T18:57:56.288Z"
+    "updatedAt": "2026-12-30T15:45:02.423Z"
   },
   {
     "id": "8ef81bcc-d0d2-4977-9924-0a9198c82503",
@@ -248,9 +248,9 @@
       "answer": "1\n2"
     },
     "teaserUrl": "/api/teasers/b358eb9b-cf1d-4058-8b18-37a9f7415f92.png",
-    "status": "rejected",
+    "status": "deleted",
     "createdAt": "2026-12-29T15:14:36.840Z",
-    "updatedAt": "2026-12-29T18:57:54.960Z"
+    "updatedAt": "2026-12-30T15:45:03.135Z"
   },
   {
     "id": "4e7250c9-5914-46db-af0f-e3fe8958c8d8",
@@ -269,9 +269,9 @@
       "answer": "15\n16"
     },
     "teaserUrl": "/api/teasers/afa67395-5403-42aa-a8bf-1e059bd30f72.png",
-    "status": "rejected",
+    "status": "deleted",
     "createdAt": "2026-12-29T15:15:06.488Z",
-    "updatedAt": "2026-12-29T18:57:53.250Z"
+    "updatedAt": "2026-12-30T15:45:03.657Z"
   },
   {
     "id": "94e57717-3106-45b4-9516-a1206b1adfbf",
@@ -290,9 +290,9 @@
       "answer": "15"
     },
     "teaserUrl": "/api/teasers/7c5cdfb4-6be6-4c84-a51c-824f48d46c40.png",
-    "status": "rejected",
+    "status": "deleted",
     "createdAt": "2026-12-29T15:15:39.160Z",
-    "updatedAt": "2026-12-29T18:58:08.649Z"
+    "updatedAt": "2026-12-30T15:45:04.208Z"
   },
   {
     "id": "28a10937-8005-402c-98de-d75f46f22079",
@@ -311,9 +311,9 @@
       "answer": "5\n6\nResult: 2"
     },
     "teaserUrl": "/api/teasers/e49e9ace-0ddd-48a1-b18c-c2e700d807ed.png",
-    "status": "rejected",
+    "status": "deleted",
     "createdAt": "2026-12-29T15:16:54.047Z",
-    "updatedAt": "2026-12-29T18:57:51.588Z"
+    "updatedAt": "2026-12-30T15:45:04.693Z"
   },
   {
     "id": "04a69986-6fe3-4aca-9b86-51f60ab0919e",
@@ -332,9 +332,9 @@
       "answer": "1\n2\n3"
     },
     "teaserUrl": "/api/teasers/1192b53b-8a5c-44c7-9dd7-26fe151f7e8f.png",
-    "status": "rejected",
+    "status": "deleted",
     "createdAt": "2026-12-29T15:25:16.591Z",
-    "updatedAt": "2026-12-29T18:57:46.733Z"
+    "updatedAt": "2026-12-30T15:45:05.224Z"
   },
   {
     "id": "386e8b15-5e35-4fcc-aa47-c61d06a82802",
@@ -353,9 +353,9 @@
       "answer": "3\n4\n5"
     },
     "teaserUrl": "/api/teasers/466e8387-648c-4b1a-8611-578a34cf8f6f.png",
-    "status": "rejected",
+    "status": "deleted",
     "createdAt": "2026-12-29T18:58:37.090Z",
-    "updatedAt": "2026-12-29T19:13:49.325Z"
+    "updatedAt": "2026-12-30T15:45:05.856Z"
   },
   {
     "id": "8d330c8c-2700-4a22-a2d7-e68ee3768695",
@@ -376,9 +376,9 @@
       "answer": "inner"
     },
     "teaserUrl": "/api/teasers/d24aa163-136a-45b8-9230-e9f975f02b29.png",
-    "status": "rejected",
+    "status": "deleted",
     "createdAt": "2026-12-29T19:19:48.317Z",
-    "updatedAt": "2026-12-29T19:27:42.303Z"
+    "updatedAt": "2026-12-30T15:45:06.336Z"
   },
   {
     "id": "45e5b83f-28cc-4f96-a269-c87aab1ac5aa",
@@ -399,9 +399,9 @@
       "answer": "outer\ninner\nundefined"
     },
     "teaserUrl": "/api/teasers/1434cd1d-1e0b-4b09-926b-0d4ef51fdc4a.png",
-    "status": "rejected",
+    "status": "deleted",
     "createdAt": "2026-12-29T19:27:53.536Z",
-    "updatedAt": "2026-12-29T19:28:18.097Z"
+    "updatedAt": "2026-12-30T15:45:06.847Z"
   },
   {
     "id": "7a18df27-182c-4d5c-8ea1-ae0d4202febd",
@@ -422,9 +422,9 @@
       "answer": "g\nouter"
     },
     "teaserUrl": "/api/teasers/07a1c21c-fb0a-452b-b90f-dfeecadabda5.png",
-    "status": "rejected",
+    "status": "deleted",
     "createdAt": "2026-12-29T19:28:30.036Z",
-    "updatedAt": "2026-12-29T19:30:12.239Z"
+    "updatedAt": "2026-12-30T15:45:07.448Z"
   },
   {
     "id": "dd791121-f6bf-4023-9215-2f2d24e8e910",
@@ -445,9 +445,9 @@
       "answer": "g\nouter"
     },
     "teaserUrl": "/api/teasers/9f7ad195-0023-4428-b785-bac7ee31d8bc.png",
-    "status": "rejected",
+    "status": "deleted",
     "createdAt": "2026-12-29T19:30:25.314Z",
-    "updatedAt": "2026-12-30T08:38:09.940Z"
+    "updatedAt": "2026-12-30T15:45:07.936Z"
   },
   {
     "id": "d5a3e66d-759a-4467-b832-3fb1087ff357",
@@ -468,9 +468,9 @@
       "answer": "inner\nundefined\nouter"
     },
     "teaserUrl": "/api/teasers/6ef0eefc-63dd-4bf7-b965-51f275a9cd0a.png",
-    "status": "rejected",
+    "status": "deleted",
     "createdAt": "2026-12-30T08:47:10.012Z",
-    "updatedAt": "2026-12-30T08:51:07.378Z"
+    "updatedAt": "2026-12-30T15:45:09.448Z"
   },
   {
     "id": "a454dc90-e74a-4b09-9d0d-6a7ef0485658",

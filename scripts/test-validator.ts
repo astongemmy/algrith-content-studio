@@ -1,7 +1,7 @@
 
 import { executeJavaScript } from '../lib/validation/execute-javascript';
 
-async function main() {
+const main = async () => {
   const result = await executeJavaScript(`
     let count = 0;
 
@@ -23,6 +23,6 @@ async function main() {
     'Verification:',
     result === '1\n2' ? 'PASSED' : 'FAILED'
   );
-}
+};
 
 main().catch(console.error);

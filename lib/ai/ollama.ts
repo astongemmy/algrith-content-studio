@@ -2,22 +2,23 @@
 const OLLAMA_URL = 'http://127.0.0.1:11434';
 const MODEL = 'qwen3.5:4b';
 
-export async function generateWithAI<T>(prompt: string): Promise<T> {
+export const generateWithAI = async <T>(prompt: string): Promise<T> => {
   const response = await fetch(`${OLLAMA_URL}/api/chat`, {
+    signal: AbortSignal.timeout(300_000),
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: MODEL,
-      stream: false,
-      think: false,
       keep_alive: '10m',
       format: 'json',
+      stream: false,
+      model: MODEL,
+      think: false,
       options: {
-        temperature: 0.2,
         num_predict: 3000,
-        num_ctx: 8192,
+        temperature: 0.2,
+        num_ctx: 8192
       },
       messages: [
         {
@@ -33,28 +34,23 @@ export async function generateWithAI<T>(prompt: string): Promise<T> {
           `,
         },
         {
-          role: 'user',
           content: prompt,
-        },
-      ],
-    }),
-    signal: AbortSignal.timeout(300_000),
+          role: 'user'
+        }
+      ]
+    })
   });
 
-  if (!response.ok) {
-    throw new Error(
-      `Ollama returned ${response.status}: ${await response.text()}`
-    );
-  }
+  if (!response.ok) throw new Error(
+    `Ollama returned ${response.status}: ${await response.text()}`
+  );
 
   const result = await response.json();
   const content = result.message?.content?.trim();
 
-  if (!content) {
-    throw new Error(
-      `Ollama returned empty content: ${JSON.stringify(result)}`
-    );
-  }
+  if (!content) throw new Error(
+    `Ollama returned empty content: ${JSON.stringify(result)}`
+  );
 
   try {
     return JSON.parse(content) as T;
@@ -66,4 +62,4 @@ export async function generateWithAI<T>(prompt: string): Promise<T> {
       `Response: ${content.slice(-500)}`
     );
   }
-}
+};
