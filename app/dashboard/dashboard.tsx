@@ -53,6 +53,7 @@ const Dashboard = () => {
   const [generating, setGenerating] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
   const [copyMessage, setCopyMessage] = useState('');
+  const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(true);
   const [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState('');
@@ -166,6 +167,26 @@ const Dashboard = () => {
       setError(error instanceof Error ? error.message : 'Failed to generate challenge.');
     } finally {
       setGenerating(false);
+    }
+  };
+
+  const sendToTikTok = async (id: string) => {
+    setSending(true);
+    setError('');
+
+    try {
+      const response = await fetch(`/api/tiktok/draft/${id}`, { method: 'POST' });
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || 'TikTok upload failed.');
+      }
+
+      setChallenges((current) => current.map((item) => (item.id === id ? result.record : item)));
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'TikTok upload failed.');
+    } finally {
+      setSending(false);
     }
   };
 
@@ -407,6 +428,16 @@ const Dashboard = () => {
               </div>
 
               <div className={styles.reviewActions}>
+                {selected.status === 'approved' && (
+                  <button
+                    disabled={sending}
+                    onClick={() => sendToTikTok(selected.id)}
+                    className={styles.approveButton}
+                  >
+                    {sending ? 'Sending...' : selected.tiktok ? 'Send to TikTok again' : 'Send to TikTok'}
+                  </button>
+                )}
+
                 <button
                   disabled={pendingStatus !== null || selected.status === 'rejected'}
                   onClick={updateStatus(selected.id, 'rejected')}

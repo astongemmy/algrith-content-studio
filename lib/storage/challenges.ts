@@ -13,6 +13,10 @@ export interface ChallengeRecord {
   createdAt: string;
   updatedAt: string;
   id: string;
+  tiktok?: {
+    publish_id: string;
+    sent_at: string;
+  };
 }
 
 const DATA_DIRECTORY = path.join(process.cwd(), 'data');
@@ -32,6 +36,20 @@ export const updateChallengeStatus = (id: string, status: ChallengeStatus): Prom
     if (!record) return null;
     record.status = status;
     record.updatedAt = new Date().toISOString();
+
+    await writeChallenges(records);
+
+    return record;
+  });
+};
+
+export const saveTikTokDraft = (id: string, publish_id: string): Promise<ChallengeRecord | null> => {
+  return withLock(async () => {
+    const records = await readChallenges();
+    const record = records.find((item) => item.id === id);
+
+    if (!record) return null;
+    record.tiktok = { publish_id, sent_at: new Date().toISOString() };
 
     await writeChallenges(records);
 

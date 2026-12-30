@@ -539,6 +539,10 @@
     "teaserUrl": "/api/teasers/d91e6ef7-b3d5-40a7-849e-d68107e633a0.png",
     "status": "approved",
     "createdAt": "2026-12-30T10:21:19.093Z",
-    "updatedAt": "2026-12-30T16:14:32.026Z"
+    "updatedAt": "2026-12-30T16:14:32.026Z",
+    "tiktok": {
+      "publish_id": "p_inbox_url~v2.7725234700851300372",
+      "sent_at": "2026-12-30T22:58:05.468Z"
+    }
   }
 ]
