@@ -64,6 +64,7 @@ const Dashboard = () => {
     if (challenge.status === 'approved') acc.approved = acc.approved + 1;
     if (challenge.status === 'rejected') acc.rejected = acc.rejected + 1;
     if (challenge.status === 'pending') acc.pending = acc.pending + 1;
+    if (challenge.status === 'deleted') acc.deleted = acc.deleted + 1;
 
     const { total, ...rest } = acc;
 
@@ -72,6 +73,7 @@ const Dashboard = () => {
   }, {
     rejected: 0,
     approved: 0,
+    deleted: 0,
     pending: 0,
     total: 0
   });
@@ -246,6 +248,7 @@ const Dashboard = () => {
         <Stat label="Total" value={counts.total} />
         <Stat label="Pending" value={counts.pending} />
         <Stat label="Approved" value={counts.approved} />
+        <Stat label="Deleted" value={counts.deleted} />
         <Stat label="Rejected" value={counts.rejected} />
       </section>
 

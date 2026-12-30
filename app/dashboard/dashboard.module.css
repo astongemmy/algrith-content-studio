@@ -29,7 +29,7 @@
 .deleteButton { background: #cf1b1b; color: #e2e8f0; }
 button:disabled { opacity: 0.55; cursor: not-allowed; }
 
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
 .stat {
   display: flex;
   align-items: center;
