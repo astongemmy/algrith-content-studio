@@ -227,9 +227,9 @@
       "answer": "1\n2\n2"
     },
     "teaserUrl": "/api/teasers/a8882d07-05c7-4c0e-945b-b1ba952782d8.png",
-    "status": "deleted",
+    "status": "pending",
     "createdAt": "2026-12-29T15:14:14.907Z",
-    "updatedAt": "2026-12-30T15:45:02.423Z"
+    "updatedAt": "2026-12-30T16:15:52.209Z"
   },
   {
     "id": "8ef81bcc-d0d2-4977-9924-0a9198c82503",
@@ -290,9 +290,9 @@
       "answer": "15"
     },
     "teaserUrl": "/api/teasers/7c5cdfb4-6be6-4c84-a51c-824f48d46c40.png",
-    "status": "deleted",
+    "status": "pending",
     "createdAt": "2026-12-29T15:15:39.160Z",
-    "updatedAt": "2026-12-30T15:45:04.208Z"
+    "updatedAt": "2026-12-30T16:15:46.687Z"
   },
   {
     "id": "28a10937-8005-402c-98de-d75f46f22079",
@@ -468,9 +468,9 @@
       "answer": "inner\nundefined\nouter"
     },
     "teaserUrl": "/api/teasers/6ef0eefc-63dd-4bf7-b965-51f275a9cd0a.png",
-    "status": "deleted",
+    "status": "pending",
     "createdAt": "2026-12-30T08:47:10.012Z",
-    "updatedAt": "2026-12-30T15:45:09.448Z"
+    "updatedAt": "2026-12-30T16:15:42.826Z"
   },
   {
     "id": "a454dc90-e74a-4b09-9d0d-6a7ef0485658",
@@ -539,6 +539,6 @@
     "teaserUrl": "/api/teasers/d91e6ef7-b3d5-40a7-849e-d68107e633a0.png",
     "status": "approved",
     "createdAt": "2026-12-30T10:21:19.093Z",
-    "updatedAt": "2026-12-30T13:41:34.605Z"
+    "updatedAt": "2026-12-30T16:14:32.026Z"
   }
 ]

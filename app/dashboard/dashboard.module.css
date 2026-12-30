@@ -22,7 +22,7 @@
   font-weight: 700;
   cursor: pointer;
 }
-.smallButton { line-height: normal; padding: 3px 6px; font-size: x-small; }
+.smallButton { line-height: normal; padding: 4px 6px; font-size: x-small; }
 .generateButton, .approveButton { background: #a78bfa; color: #100b20; }
 .rejectButton { background: #7f1d1d; color: #fecaca; }
 .pendingButton, .secondaryButton { background: #26334a; color: #e2e8f0; }
@@ -80,15 +80,16 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   border-radius: 9px;
   cursor: pointer;
 }
-.historyFooter { display: flex; gap: 6px; align-items: center; }
+.historyFooter { width: 100%; display: flex; gap: 6px; justify-content: space-between; align-items: center; }
 .historyItem:hover, .active { border-color: #8b5cf6; }
 .historyTitle { font-size: 14px; font-weight: 700; }
 .historyMeta { color: #94a3b8; font-size: 12px; }
 
-.status { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 12px; font-weight: 700; text-transform: capitalize; }
+.status { display: inline-block; padding: 1px 9px; border-radius: 20px; font-size: 12px; font-weight: 700; text-transform: capitalize; }
 .pending { background: #422f12; color: #facc15; }
 .approved { background: #123b2a; color: #4ade80; }
 .rejected { background: #451b25; color: #fda4af; }
+.deleted { background: #cf1b1b; color: #3f0d0d; }
 
 .contentHeader { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 14px; }
 .contentHeader h2 { font-size: 20px; font-weight: 700; }

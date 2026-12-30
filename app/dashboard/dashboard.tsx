@@ -57,7 +57,7 @@ const Dashboard = () => {
   const [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState('');
 
-  const visible = challenges.filter((item) => (filter === 'all' || item.status === filter) && item.status !== 'deleted');
+  const visible = challenges.filter((item) => filter === 'all' || item.status === filter);
   const selected = challenges.find((item) => item.id === selectedId);
 
   const counts = challenges.reduce((acc, challenge) => {
@@ -78,15 +78,16 @@ const Dashboard = () => {
     total: 0
   });
 
-  const deleteChallenge = (challengeId: string) => async (e: MouseEvent) => {
+  const deleteOrRestoreChallenge = (challenge: ChallengeRecord) => async (e: MouseEvent) => {
     e.stopPropagation();
-    if (!challengeId) return;
+
+    if (challenge.status === 'deleted') return updateStatus(challenge.id, 'pending')();
 
     setPendingStatus('deleted');
     setError('');
 
     try {
-      const response = await fetch(`/api/challenges/${challengeId}`, {
+      const response = await fetch(`/api/challenges/${challenge.id}`, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json'
@@ -99,7 +100,7 @@ const Dashboard = () => {
         throw new Error(result.error || 'Delete update failed.');
       }
 
-      setChallenges((current) => current.filter(({ id }) => id !== challengeId));
+      setChallenges((current) => current.filter(({ id }) => id !== challenge.id));
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Failed to delete challenge.');
     } finally {
@@ -107,14 +108,12 @@ const Dashboard = () => {
     }
   };
 
-  const updateStatus = (status: ChallengeStatus) => async () => {
-    if (!selected) return;
-
+  const updateStatus = (id: string, status: ChallengeStatus) => async () => {
     setPendingStatus(status);
     setError('');
 
     try {
-      const response = await fetch(`/api/challenges/${selected.id}`, {
+      const response = await fetch(`/api/challenges/${id}`, {
         body: JSON.stringify({ status }),
         method: 'PATCH',
         headers: {
@@ -129,7 +128,7 @@ const Dashboard = () => {
       }
 
       setChallenges((current) => current.map((item) => (
-        item.id === selected.id ? result.record : item
+        item.id === id ? result.record : item
       )));
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Failed to update challenge.');
@@ -298,10 +297,10 @@ const Dashboard = () => {
                     <Status status={item.status} />
 
                     <button
-                      className={`${styles.smallButton} ${styles.deleteButton}`}
-                      onClick={deleteChallenge(item.id)}
+                      className={`${styles.smallButton} ${item.status === 'deleted' ? styles.pendingButton : styles.deleteButton}`}
+                      onClick={deleteOrRestoreChallenge(item)}
                     >
-                      Delete
+                      {item.status === 'deleted' ? 'Restore' : 'Delete'}
                     </button>
                   </div>
                 </div>
@@ -410,7 +409,7 @@ const Dashboard = () => {
               <div className={styles.reviewActions}>
                 <button
                   disabled={pendingStatus !== null || selected.status === 'rejected'}
-                  onClick={updateStatus('rejected')}
+                  onClick={updateStatus(selected.id, 'rejected')}
                   className={styles.rejectButton}
                 >
                   {pendingStatus === 'rejected' ? 'Saving...' : 'Reject'}
@@ -418,7 +417,7 @@ const Dashboard = () => {
 
                 <button
                   disabled={pendingStatus !== null || selected.status === 'pending'}
-                  onClick={updateStatus('pending')}
+                  onClick={updateStatus(selected.id, 'pending')}
                   className={styles.pendingButton}
                 >
                   {pendingStatus === 'pending' ? 'Saving...' : 'Mark pending'}
@@ -426,7 +425,7 @@ const Dashboard = () => {
 
                 <button
                   disabled={pendingStatus !== null || selected.status === 'approved'}
-                  onClick={updateStatus('approved')}
+                  onClick={updateStatus(selected.id, 'approved')}
                   className={styles.approveButton}
                 >
                   {pendingStatus === 'approved' ? 'Saving...' : 'Approve challenge'}
@@ -434,7 +433,7 @@ const Dashboard = () => {
 
                 <button
                   disabled={pendingStatus !== null || selected.status === 'deleted'}
-                  onClick={updateStatus('deleted')}
+                  onClick={updateStatus(selected.id, 'deleted')}
                   className={styles.deleteButton}
                 >
                   {pendingStatus === 'deleted' ? 'Saving...' : 'Delete challenge'}
