@@ -62,10 +62,13 @@ const Dashboard = () => {
   const selected = challenges.find((item) => item.id === selectedId);
 
   const counts = challenges.reduce((acc, challenge) => {
-    if (challenge.status === 'approved') acc.approved = acc.approved + 1;
     if (challenge.status === 'rejected') acc.rejected = acc.rejected + 1;
     if (challenge.status === 'pending') acc.pending = acc.pending + 1;
     if (challenge.status === 'deleted') acc.deleted = acc.deleted + 1;
+    if (challenge.status === 'approved') {
+      if (!challenge.tiktok) acc.queued = acc.queued + 1;
+      acc.approved = acc.approved + 1;
+    }
 
     const { total, ...rest } = acc;
 
@@ -76,6 +79,7 @@ const Dashboard = () => {
     approved: 0,
     deleted: 0,
     pending: 0,
+    queued: 0,
     total: 0
   });
 
@@ -142,6 +146,29 @@ const Dashboard = () => {
     setSelectedId(id)
   };
 
+  const sendToTikTok = async (id: string) => {
+    setSending(true);
+    setError('');
+
+    try {
+      const response = await fetch(`/api/tiktok/draft/${id}`, {
+        method: 'POST'
+      });
+      
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || 'TikTok upload failed.');
+      }
+
+      setChallenges((current) => current.map((item) => (item.id === id ? result.record : item)));
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'TikTok upload failed.');
+    } finally {
+      setSending(false);
+    }
+  };
+
   const generateChallenge = async () => {
     setGenerating(true);
     setElapsed(0);
@@ -167,26 +194,6 @@ const Dashboard = () => {
       setError(error instanceof Error ? error.message : 'Failed to generate challenge.');
     } finally {
       setGenerating(false);
-    }
-  };
-
-  const sendToTikTok = async (id: string) => {
-    setSending(true);
-    setError('');
-
-    try {
-      const response = await fetch(`/api/tiktok/draft/${id}`, { method: 'POST' });
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.error || 'TikTok upload failed.');
-      }
-
-      setChallenges((current) => current.map((item) => (item.id === id ? result.record : item)));
-    } catch (error) {
-      setError(error instanceof Error ? error.message : 'TikTok upload failed.');
-    } finally {
-      setSending(false);
     }
   };
 
@@ -268,6 +275,7 @@ const Dashboard = () => {
         <Stat label="Total" value={counts.total} />
         <Stat label="Pending" value={counts.pending} />
         <Stat label="Approved" value={counts.approved} />
+        <Stat value={counts.queued} label="Queued" />
         <Stat label="Deleted" value={counts.deleted} />
         <Stat label="Rejected" value={counts.rejected} />
       </section>
